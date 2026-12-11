@@ -30,7 +30,8 @@ function tarjeta(p, margen) {
             <input type="number" min="0" max="1000" step="0.5" value="${margen}" data-margen></label>
           <span class="precio">Tu cliente paga ${dinero(base + margen)}</span>
           <button class="btn btn-ghost btn-small" data-quitar>Quitar de mi tienda</button>`
-        : `<button class="btn btn-small" data-agregar>+ Agregar · ganá ${dinero(MARGEN_INICIAL)}</button>`}
+        : `<button class="btn btn-small" data-agregar>+ Agregar</button>`}
+        ${enTienda ? "" : `<span class="small muted">Ganás ${dinero(MARGEN_INICIAL)} por venta</span>`}
       </div>
     </article>`;
 }

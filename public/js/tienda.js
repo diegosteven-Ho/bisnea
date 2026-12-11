@@ -29,7 +29,7 @@ function tarjeta(p) {
         <span class="chip">${esc(p.catalogos?.nombre || p.categoria)}</span>
         <h3>${esc(p.nombre)}</h3>
         <span class="precio">${dinero(p.precio)}</span>
-        <button class="btn btn-naranja btn-small" data-pedir="${esc(p.id)}">Pedir · pago contra entrega</button>
+        <button class="btn btn-naranja btn-small" data-pedir="${esc(p.id)}">Pedir</button>
       </div>
     </article>`;
 }
