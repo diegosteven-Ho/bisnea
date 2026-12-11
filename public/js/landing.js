@@ -54,8 +54,8 @@ export function renderLanding(app) {
     <section class="hero">
       <img src="/favicon.png" alt="Logo de Bisnea">
       <p class="eyebrow" style="margin:1.5rem 0 0">Nuevo en El Salvador</p>
-      <h1 class="titular" style="margin-top:.25rem">${titularAnimado("Tu tienda por WhatsApp.")}<br>${titularAnimado("Sin inventario.")}</h1>
-      <p>Elegí productos de catálogos compartidos, poné tu ganancia y vendé.
+      <h1 class="titular" style="margin-top:.25rem">${titularAnimado("Vende sin gastar")}<br>${titularAnimado("en inventario.")}</h1>
+      <p>Tu tienda por WhatsApp en un minuto. Elegí productos de catálogos compartidos y poné tu ganancia.
          <strong>La entrega y el cobro contra entrega</strong> los hace el aliado logístico.</p>
       <a href="/panel" class="btn" data-link>Abrir mi tienda gratis</a>
     </section>

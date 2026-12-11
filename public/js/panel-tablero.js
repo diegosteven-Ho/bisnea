@@ -13,7 +13,7 @@ const ESTADOS = {
 const EMPRESAS = { xpress: "Xpress El Salvador", c807: "C807 Xpress" };
 const LIMITE_PEDIDOS = 100;
 const SEMANA_VACIA = { pedidos: 0, ventas: 0, ganancia: 0 };
-const CAMPOS_PEDIDO = "id, producto_id, cantidad, cliente_nombre, cliente_telefono, direccion, total, margen_unitario, estado, empresa_envio, guia, created_at";
+const CAMPOS_PEDIDO = "id, producto_id, productos(nombre, imagen_url), cantidad, cliente_nombre, cliente_telefono, direccion, total, margen_unitario, estado, empresa_envio, guia, created_at";
 
 async function cargar(tiendaId) {
   const [pedidos, semana, inventario] = await Promise.all([
@@ -117,7 +117,7 @@ export async function renderTablero(vista, tienda, irA) {
     return null;
   }
   let seleccionado = datos.pedidos[0]?.id || null;
-  const productoDe = (p) => datos.productos.find((x) => x.id === p.producto_id);
+  const productoDe = (p) => datos.productos.find((x) => x.id === p.producto_id) || p.productos;
 
   const pintar = () => {
     const actual = datos.pedidos.find((p) => p.id === seleccionado);

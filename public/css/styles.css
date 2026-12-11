@@ -316,3 +316,5 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--m
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+.sin-foto { width: 100%; height: 100%; background: linear-gradient(135deg, #f4f1ff, #e9e6f2); }

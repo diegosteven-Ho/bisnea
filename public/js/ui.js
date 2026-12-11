@@ -30,7 +30,7 @@ export function mensajeError(error) {
 
 export function fotoProducto(p) {
   if (p.imagen_url) return `<img src="${esc(p.imagen_url)}" alt="${esc(p.nombre)}" loading="lazy">`;
-  return `<span aria-hidden="true">${esc(p.emoji || "🛍️")}</span>`;
+  return `<span class="sin-foto" aria-hidden="true"></span>`;
 }
 
 export function soloDigitos(valor) {
