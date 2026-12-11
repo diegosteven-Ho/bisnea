@@ -1,8 +1,9 @@
 export function renderLanding(app) {
   app.innerHTML = `
     <section class="hero">
-      <img src="/img/logo.jpg" alt="Logo de Bisnea">
-      <h1>Tu tienda por WhatsApp en un minuto</h1>
+      <img src="/favicon.png" alt="Logo de Bisnea">
+      <p class="eyebrow" style="margin:1.5rem 0 0">Nuevo en El Salvador</p>
+      <h1 style="margin-top:.25rem">Tu tienda por WhatsApp.<br>Sin inventario.</h1>
       <p>Elegí productos de catálogos compartidos, poné tu ganancia y vendé.
          <strong>Sin inventario:</strong> la entrega y el cobro contra entrega los hace el aliado logístico.</p>
       <a href="/panel" class="btn" data-link>Abrir mi tienda gratis</a>
