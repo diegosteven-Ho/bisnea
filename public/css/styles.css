@@ -426,3 +426,19 @@ main:has(.tablero) .tabs { margin: .6rem 0 .6rem !important; }
 .btn-icono-wa { flex: 0 0 auto; width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center;
   background: #25d366; color: #fff; transition: background .2s, transform .2s; }
 .btn-icono-wa:hover { background: #1fbd5b; transform: scale(1.06); text-decoration: none; }
+
+/* Panel del vendedor: ancho completo y menos aire en los bordes */
+main:has(.panel) { max-width: 1440px; padding: .75rem 1.25rem 5rem; }
+main:has(.tablero) { max-width: none; padding: .75rem 1rem 1rem; }
+.panel-head h1 { font-size: 1.6rem; margin: 0; }
+.panel-head a { font-size: .9rem; }
+.panel .tabs { margin: .6rem 0 .75rem !important; }
+.panel section > .fila h2 { font-size: 1.35rem; margin: 0; }
+.panel section > p.muted { margin: .2rem 0 .75rem; font-size: .95rem; }
+.panel .grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .75rem; }
+.panel .producto { border-radius: 12px; }
+.panel .producto .foto { padding: 0; }
+.panel .producto .info { padding: .7rem .8rem .85rem; gap: .3rem; }
+.panel .producto h3 { font-size: .95rem; }
+.topbar { padding: .5rem 1.25rem; }
+.topbar .btn { border-radius: 8px; }

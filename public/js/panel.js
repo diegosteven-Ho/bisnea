@@ -80,8 +80,8 @@ function renderDashboard(app, tienda) {
   let limpiar = null;
   const pintar = async () => {
     if (limpiar) limpiar();
-    app.innerHTML = `
-      <div class="fila entre">
+    app.innerHTML = `<div class="panel">
+      <div class="fila entre panel-head">
         <div><h1>${esc(tienda.nombre)}</h1>
           <a href="/t/${esc(tienda.slug)}" data-link>bisnea.loan/t/${esc(tienda.slug)}</a></div>
         <button class="btn btn-ghost btn-small" id="salir">Salir</button>
@@ -91,7 +91,7 @@ function renderDashboard(app, tienda) {
         <button role="tab" aria-selected="${pestaña === "productos"}" data-tab="productos">Catálogos</button>
         <button role="tab" aria-selected="${pestaña === "compartir"}" data-tab="compartir">Compartir</button>
       </div>
-      <div id="vista"></div>`;
+      <div id="vista"></div></div>`;
     app.querySelector("#salir").addEventListener("click", async () => {
       await supabase.auth.signOut();
       location.href = "/";
