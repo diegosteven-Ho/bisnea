@@ -6,7 +6,7 @@ import { EMPRESAS, listaChats, conversacion, panelPedido, panelInventario } from
 
 const LIMITE_PEDIDOS = 100;
 const SEMANA_VACIA = { pedidos: 0, ventas: 0, ganancia: 0 };
-const CAMPOS_PEDIDO = "id, producto_id, productos(nombre, imagen_url), cantidad, cliente_nombre, cliente_telefono, direccion, total, margen_unitario, estado, empresa_envio, guia, created_at";
+const CAMPOS_PEDIDO = "id, producto_id, productos(nombre, imagen_url), cantidad, cliente_nombre, cliente_telefono, direccion, total, margen_unitario, estado, metodo_pago, empresa_envio, guia, created_at";
 
 async function cargar(tiendaId) {
   const [pedidos, semana, inventario] = await Promise.all([
@@ -135,6 +135,13 @@ export async function renderTablero(vista, tienda, irA) {
     await recargar();
   };
 
+  const cambiarPago = async (metodo) => {
+    const { error } = await supabase.from("pedidos").update({ metodo_pago: metodo }).eq("id", ui.seleccionado);
+    if (error) return toast(mensajeError(error), "error");
+    toast(metodo === "tarjeta" ? "💳 Cobro con tarjeta al recibir" : "💵 Cobro en efectivo al recibir");
+    await recargar();
+  };
+
   const crearGuia = async (boton) => {
     boton.disabled = true;
     const { data, error } = await supabase.rpc("enviar_pedido", { p_pedido: ui.seleccionado, p_empresa: ui.empresa });
@@ -151,6 +158,8 @@ export async function renderTablero(vista, tienda, irA) {
     if (e.target.closest("[data-ir]")) return irA("productos");
     const empresa = e.target.closest("[data-empresa]");
     if (empresa && !empresa.disabled) { ui = { ...ui, empresa: empresa.dataset.empresa }; return pintarLateral(); }
+    const pago = e.target.closest("[data-pago]");
+    if (pago && !pago.disabled) return cambiarPago(pago.dataset.pago);
     const rapida = e.target.closest("[data-rapida]");
     if (rapida) {
       const caja = vista.querySelector("#composer textarea");

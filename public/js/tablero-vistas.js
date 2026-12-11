@@ -13,6 +13,10 @@ export const EMPRESAS = {
   xpress: { nombre: "Xpress", completo: "Xpress El Salvador", color: "#e5332a" },
   c807: { nombre: "C807", completo: "C807 Xpress", color: "#1f5f3a" },
 };
+export const PAGOS = {
+  efectivo: { nombre: "Efectivo", icono: "💵", detalle: "Al recibir" },
+  tarjeta: { nombre: "Tarjeta", icono: "💳", detalle: "POS al recibir" },
+};
 export const RESPUESTAS_RAPIDAS = [
   "¡Hola! ¿Me confirmás tu dirección? 📍",
   "Tu pedido va en camino 🚚",
@@ -48,7 +52,7 @@ function eventos(p, producto, mensajes) {
   const items = [
     { t: p.created_at, html: `<div class="burbuja cliente burbuja-producto">${fotoProducto(producto || {})}
         <span>Quiero <strong>${esc(producto?.nombre || "este producto")}</strong> × ${p.cantidad}<br>📍 ${esc(p.direccion)}</span></div>` },
-    { t: p.created_at, html: `<div class="burbuja sistema">Pedido recibido · ${dinero(p.total)} contra entrega</div>` },
+    { t: p.created_at, html: `<div class="burbuja sistema">Pedido recibido · ${dinero(p.total)} · ${PAGOS[p.metodo_pago]?.nombre || "Efectivo"} al recibir</div>` },
     ...mensajes.map((m) => ({ t: m.created_at,
       html: `<div class="burbuja ${m.autor}">${esc(m.texto)}<span class="hora">${hora(m.created_at)}</span></div>` })),
   ];
@@ -108,7 +112,9 @@ export function panelPedido(p, producto, empresaElegida) {
       <span class="small">× ${p.cantidad}</span><strong>${dinero(p.total)}</strong>
     </div>
     <h4>Método de pago</h4>
-    <div class="campo">💵 Efectivo contra entrega</div>
+    <div class="pagos">${Object.entries(PAGOS).map(([k, info]) => `
+      <button type="button" class="pago-op ${p.metodo_pago === k ? "elegida" : ""}" data-pago="${k}" ${cerrado ? "disabled" : ""}>
+        <strong>${info.icono} ${info.nombre}</strong><span class="small muted">${info.detalle}</span></button>`).join("")}</div>
     <div class="segmento"><span class="activo">A domicilio</span><span>Para recoger</span></div>
     <h4>Enviar con</h4>
     <div class="envios">

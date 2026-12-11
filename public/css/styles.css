@@ -442,3 +442,12 @@ main:has(.tablero) { max-width: none; padding: .75rem 1rem 1rem; }
 .panel .producto h3 { font-size: .95rem; }
 .topbar { padding: .5rem 1.25rem; }
 .topbar .btn { border-radius: 8px; }
+
+/* Métodos de pago */
+.pagos { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; border: 0; padding: 0; margin: 0; }
+.pagos legend { grid-column: 1 / -1; padding: 0; margin-bottom: .4rem; font-weight: 500; }
+.pago-op { display: grid; gap: .1rem; text-align: left; padding: .65rem .8rem; border-radius: 8px; background: #fff;
+  border: 1.5px solid rgba(0, 0, 0, .08); font: inherit; color: inherit; cursor: pointer; transition: border-color .2s, box-shadow .2s; }
+.pago-op input { position: absolute; opacity: 0; pointer-events: none; }
+.pago-op.elegida { border-color: var(--morado); box-shadow: 0 0 0 3px var(--morado-suave); }
+.pago-op:disabled { cursor: default; opacity: .6; }

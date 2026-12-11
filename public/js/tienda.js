@@ -39,7 +39,7 @@ function mensajeWhatsApp(tienda, resultado, form) {
     `¡Hola ${tienda.nombre}! Hice un pedido en Bisnea 🧢`,
     `Pedido: ${resultado.id.slice(0, 8)}`,
     `Producto: ${resultado.producto} x${form.cantidad}`,
-    `Total contra entrega: ${dinero(resultado.total)}`,
+    `Total a pagar al recibir: ${dinero(resultado.total)} (${form.metodo === "tarjeta" ? "tarjeta" : "efectivo"})`,
     `Nombre: ${form.nombre}`,
     `Dirección: ${form.direccion}`,
   ].join("\n");
@@ -57,7 +57,12 @@ function abrirPedido(tienda, producto) {
         <label>Tu WhatsApp <input name="telefono" required inputmode="tel" placeholder="7777 7777" autocomplete="tel"></label>
         <label>Dirección de entrega <textarea name="direccion" required minlength="5" maxlength="300" rows="2"></textarea></label>
         <label>Cantidad <input name="cantidad" type="number" min="1" max="${MAX_CANTIDAD}" value="1" required></label>
-        <p class="small muted">Pagás al recibir. Te confirmamos por WhatsApp antes de despachar.</p>
+        <fieldset class="pagos">
+          <legend class="small">¿Cómo vas a pagar al recibir?</legend>
+          <label class="pago-op elegida"><input type="radio" name="metodo" value="efectivo" checked> <strong>💵 Efectivo</strong></label>
+          <label class="pago-op"><input type="radio" name="metodo" value="tarjeta"> <strong>💳 Tarjeta</strong></label>
+        </fieldset>
+        <p class="small muted">Te confirmamos por WhatsApp antes de despachar.</p>
         <div class="fila entre">
           <button type="button" class="btn btn-ghost" data-cerrar>Cancelar</button>
           <button class="btn btn-naranja" type="submit">Hacer pedido</button>
@@ -70,6 +75,8 @@ function abrirPedido(tienda, producto) {
     if (e.target === modal || e.target.closest("[data-cerrar]")) cerrar();
   });
   modal.querySelector("input").focus();
+  modal.querySelectorAll('input[name="metodo"]').forEach((r) => r.addEventListener("change", () =>
+    modal.querySelectorAll(".pago-op").forEach((l) => l.classList.toggle("elegida", l.contains(modal.querySelector('input[name="metodo"]:checked'))))));
 
   modal.querySelector("form").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -79,6 +86,7 @@ function abrirPedido(tienda, producto) {
       telefono: soloDigitos(datos.telefono),
       direccion: datos.direccion.trim(),
       cantidad: Math.min(MAX_CANTIDAD, Math.max(1, parseInt(datos.cantidad, 10) || 1)),
+      metodo: datos.metodo === "tarjeta" ? "tarjeta" : "efectivo",
     };
     if (form.telefono.length < 8) return toast("Escribí un WhatsApp válido (8 dígitos).", "error");
 
@@ -86,7 +94,7 @@ function abrirPedido(tienda, producto) {
     boton.disabled = true;
     const { data, error } = await supabase.rpc("crear_pedido", {
       p_slug: tienda.slug, p_producto: producto.id, p_cantidad: form.cantidad,
-      p_nombre: form.nombre, p_telefono: form.telefono, p_direccion: form.direccion,
+      p_nombre: form.nombre, p_telefono: form.telefono, p_direccion: form.direccion, p_metodo: form.metodo,
     });
     boton.disabled = false;
     if (error) return toast(mensajeError(error), "error");
