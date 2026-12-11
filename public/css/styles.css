@@ -423,3 +423,6 @@ main:has(.tablero) .tabs { margin: .6rem 0 .6rem !important; }
 .composer-fila textarea { border-radius: 10px; }
 .lateral-cuerpo { gap: .45rem; }
 @media (max-width: 1100px) { .tablero { height: auto; } }
+.btn-icono-wa { flex: 0 0 auto; width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center;
+  background: #25d366; color: #fff; transition: background .2s, transform .2s; }
+.btn-icono-wa:hover { background: #1fbd5b; transform: scale(1.06); text-decoration: none; }
