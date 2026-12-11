@@ -2,6 +2,8 @@ import { renderLanding } from "./landing.js";
 import { renderPanel } from "./panel.js";
 import { renderTienda } from "./tienda.js";
 import { animarEntrada } from "./animaciones.js";
+import { renderAdmin } from "./admin.js";
+import { supabase } from "./supabase.js";
 
 const app = document.getElementById("app");
 let limpiarVista = null;
@@ -13,6 +15,8 @@ async function router() {
   const tienda = ruta.match(/^\/t\/([a-z0-9-]{3,30})\/?$/);
   if (tienda) {
     limpiarVista = await renderTienda(app, tienda[1]);
+  } else if (ruta.startsWith("/admin")) {
+    limpiarVista = await renderAdmin(app);
   } else if (ruta.startsWith("/panel")) {
     limpiarVista = await renderPanel(app);
   } else {
@@ -38,3 +42,15 @@ document.addEventListener("click", (e) => {
 });
 window.addEventListener("popstate", router);
 router();
+
+// Muestra el acceso "Admin" en la barra solo a administradores.
+async function mostrarAccesoAdmin() {
+  const nav = document.querySelector(".topbar nav");
+  nav.querySelector("[data-admin]")?.remove();
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return;
+  const { data: esAdmin } = await supabase.rpc("es_admin");
+  if (!esAdmin) return;
+  nav.insertAdjacentHTML("afterbegin", '<a href="/admin" class="btn btn-ghost btn-small" data-link data-admin>Admin</a>');
+}
+supabase.auth.onAuthStateChange(() => { mostrarAccesoAdmin(); });
