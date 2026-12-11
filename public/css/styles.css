@@ -318,3 +318,52 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--m
 }
 
 .sin-foto { width: 100%; height: 100%; background: linear-gradient(135deg, #f4f1ff, #e9e6f2); }
+
+/* Tablero v2: chat con caja de mensaje y panel del pedido */
+.tablero { grid-template-columns: 290px minmax(0, 1fr) 340px; }
+.chats input[type="search"] { margin: .5rem 0 .75rem; padding: .6rem .9rem; border-radius: 980px; font-size: .92rem; }
+.lateral .tabs { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: .75rem; }
+.lateral-cuerpo { overflow-y: auto; display: grid; gap: .6rem; align-content: start; margin: 0 -.25rem; padding: 0 .25rem; }
+.lateral-cuerpo h3 { margin: 0; }
+.lateral-cuerpo h4 { margin: .5rem 0 0; font-size: .92rem; font-weight: 600; }
+.resumen { display: flex; gap: .6rem; align-items: center; background: #fff; border-radius: 14px; padding: .5rem; }
+.campo { background: #fff; border-radius: 14px; padding: .65rem .8rem; font-size: .92rem; }
+.segmento { display: grid; grid-template-columns: 1fr 1fr; background: rgba(118, 118, 128, .12); border-radius: 980px; padding: .25rem; font-size: .88rem; text-align: center; }
+.segmento span { padding: .45rem; border-radius: 980px; color: var(--gris); }
+.segmento .activo { background: #fff; color: var(--tinta); box-shadow: 0 2px 8px rgba(0, 0, 0, .08); font-weight: 500; }
+.envios { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.envio-op { display: grid; justify-items: center; gap: .35rem; padding: .7rem .3rem; border-radius: 16px; border: 1.5px solid transparent;
+  background: #fff; font: inherit; color: inherit; cursor: pointer; position: relative; transition: border-color .2s, transform .2s; }
+.envio-op:hover:not(:disabled) { transform: translateY(-2px); }
+.envio-op:disabled { cursor: default; opacity: .55; }
+.envio-op.elegida { border-color: var(--morado); box-shadow: 0 0 0 3px var(--morado-suave); opacity: 1; }
+.envio-op.elegida::after { content: "✓"; position: absolute; top: .35rem; left: .4rem; width: 1.1rem; height: 1.1rem; border-radius: 50%;
+  background: var(--morado); color: #fff; font-size: .65rem; display: grid; place-items: center; }
+.envio-logo { width: 2.6rem; height: 2.6rem; border-radius: 12px; display: grid; place-items: center; color: #fff; font-size: .62rem; font-weight: 700; letter-spacing: 0; }
+.envio-logo.gris { background: #c7c7cc; }
+.totales { display: grid; grid-template-columns: 1fr auto; gap: .3rem; padding: .75rem .25rem; border-top: 1px solid rgba(0, 0, 0, .06); font-size: .92rem; }
+.totales strong { font-size: 1.05rem; }
+.btn-grande { width: 100%; padding: .95rem; font-size: 1rem; }
+.burbuja { position: relative; }
+.burbuja .hora { display: block; font-size: .68rem; opacity: .6; margin-top: .15rem; text-align: right; }
+.burbuja-producto { display: grid; gap: .5rem; padding: .5rem; max-width: 260px; }
+.burbuja-producto img, .burbuja-producto .sin-foto { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; background: #f5f5f7; display: block; }
+.burbuja-producto > span { padding: 0 .35rem .25rem; }
+.hilo { background: rgba(255, 255, 255, .35); border-radius: 18px; }
+.composer { display: grid; gap: .5rem; padding-top: .75rem; border-top: 1px solid rgba(0, 0, 0, .06); }
+.rapidas { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; }
+.rapidas::-webkit-scrollbar { display: none; }
+.rapidas .chip { flex: 0 0 auto; cursor: pointer; border: 0; font: inherit; font-size: .78rem; }
+.rapidas .chip:hover { background: #fff; color: var(--morado); }
+.composer-fila { display: flex; gap: .5rem; align-items: flex-end; }
+.composer-fila textarea { flex: 1; resize: none; border-radius: 20px; min-height: 2.75rem; max-height: 8rem; }
+.inv-item .btn { margin-left: auto; padding: .35rem .7rem; font-size: .78rem; }
+@media (max-width: 1100px) {
+  .tablero { grid-template-columns: 260px minmax(0, 1fr); }
+  .tablero .lateral { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .tablero { grid-template-columns: 1fr; }
+  .composer-fila { flex-wrap: wrap; }
+  .composer-fila textarea { flex-basis: 100%; }
+}
