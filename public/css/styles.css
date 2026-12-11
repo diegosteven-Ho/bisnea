@@ -495,7 +495,7 @@ main > * { animation: entra .35s cubic-bezier(.2, .8, .2, 1); }
 .e-nuevo { position: relative; padding-left: 1.05rem; }
 .e-nuevo::before { content: ""; position: absolute; left: .45rem; top: 50%; width: .35rem; height: .35rem; margin-top: -.175rem;
   border-radius: 50%; background: currentColor; animation: pulso 1.4s infinite; }
-.lateral-cuerpo > *, .detalle > * { animation: entra .25s cubic-bezier(.2, .8, .2, 1) both; }
+.lateral-cuerpo > * { animation: entra .25s cubic-bezier(.2, .8, .2, 1) both; }
 .envio-op.elegida, .pago-op.elegida { animation: pop-sel .3s cubic-bezier(.2, .9, .3, 1.4); }
 @keyframes pop-sel { from { transform: scale(.94); } }
 .btn-grande { position: relative; overflow: hidden; }
@@ -510,3 +510,7 @@ main > * { animation: entra .35s cubic-bezier(.2, .8, .2, 1); }
 
 /* Confeti al crear la guía */
 .confeti { position: fixed; width: 8px; height: 8px; border-radius: 2px; pointer-events: none; z-index: 80; }
+
+/* En el hilo solo se anima el mensaje más reciente, no todo al repintar */
+.hilo .burbuja { animation: none; }
+.hilo .burbuja:last-child { animation: burbuja .45s cubic-bezier(.2, .9, .3, 1.2); }
