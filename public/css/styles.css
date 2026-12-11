@@ -607,3 +607,34 @@ main > * { animation: entra .35s cubic-bezier(.2, .8, .2, 1); }
   .hero-collage { height: 300px; }
   .hero-toast { left: 0; }
 }
+
+/* Panel del pedido: limpio y compacto (filas en vez de tarjetas grandes) */
+.lateral { padding: .75rem !important; }
+.lateral .tabs { margin-bottom: .5rem; }
+.lateral .tabs button { padding: .35rem .5rem; font-size: .85rem; }
+.lateral-cuerpo { gap: .35rem; }
+.lateral-cuerpo h3 { font-size: 1rem; }
+.lateral-cuerpo h4 { margin: .55rem 0 .1rem; font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--gris); }
+.lateral-cuerpo .btn-ghost.btn-small { padding: .3rem .6rem; font-size: .8rem; }
+.resumen { padding: .5rem .6rem; gap: .6rem; font-size: .88rem; border-radius: 8px; }
+.resumen img, .resumen .sin-foto { width: 2.4rem; height: 2.4rem; border-radius: 6px; }
+/* Pago: control segmentado */
+.lateral .pagos { gap: 0; padding: .2rem; border-radius: 8px; background: rgba(118, 118, 128, .12); }
+.lateral .pago-op { padding: .4rem .5rem; border: 0; border-radius: 6px; background: transparent; text-align: center; box-shadow: none; animation: none; }
+.lateral .pago-op strong { font-size: .85rem; font-weight: 500; }
+.lateral .pago-op span { display: none; }
+.lateral .pago-op.elegida { background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .1); }
+.lateral .pago-op.elegida strong { font-weight: 600; }
+.segmento { padding: .2rem; font-size: .85rem; }
+.segmento span { padding: .4rem; border-radius: 6px; }
+/* Envío: lista de filas */
+.envios { grid-template-columns: 1fr; gap: 0; background: #fff; border-radius: 8px; overflow: hidden; }
+.envio-op { grid-auto-flow: column; justify-content: start; align-items: center; gap: .6rem; padding: .45rem .65rem; border: 0;
+  border-radius: 0; border-bottom: 1px solid rgba(0, 0, 0, .06); background: #fff; box-shadow: none !important; animation: none !important; }
+.envio-op:last-child { border-bottom: 0; }
+.envio-op:hover:not(:disabled) { transform: none; background: #faf9ff; }
+.envio-op .envio-logo { width: 1.7rem; height: 1.7rem; border-radius: 6px; font-size: .45rem; }
+.envio-op span:not(.envio-logo) { font-size: .88rem; }
+.envio-op.elegida { background: var(--morado-claro); }
+.envio-op.elegida::after { position: static; margin-left: auto; order: 9; width: 1.1rem; height: 1.1rem; }
+.campo { padding: .5rem .65rem; font-size: .86rem; }
