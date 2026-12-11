@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 import { esc, toast, mensajeError, slugify, whatsappInternacional } from "./ui.js";
 import { renderProductos } from "./panel-productos.js";
-import { renderPedidos } from "./panel-pedidos.js";
+import { renderTablero } from "./panel-tablero.js";
 import { renderCompartir } from "./panel-compartir.js";
 
 function renderAuth(app, alEntrar) {
@@ -76,7 +76,7 @@ function renderCrearTienda(app, alCrear) {
 }
 
 function renderDashboard(app, tienda) {
-  let pestaña = "productos";
+  let pestaña = "tablero";
   let limpiar = null;
   const pintar = async () => {
     if (limpiar) limpiar();
@@ -87,9 +87,9 @@ function renderDashboard(app, tienda) {
         <button class="btn btn-ghost btn-small" id="salir">Salir</button>
       </div>
       <div class="tabs" role="tablist" style="margin-top:1rem">
-        <button role="tab" aria-selected="${pestaña === "productos"}" data-tab="productos">🛍️ Productos</button>
-        <button role="tab" aria-selected="${pestaña === "pedidos"}" data-tab="pedidos">📦 Pedidos y ganancias</button>
-        <button role="tab" aria-selected="${pestaña === "compartir"}" data-tab="compartir">📲 Compartir</button>
+        <button role="tab" aria-selected="${pestaña === "tablero"}" data-tab="tablero">Tablero</button>
+        <button role="tab" aria-selected="${pestaña === "productos"}" data-tab="productos">Catálogos</button>
+        <button role="tab" aria-selected="${pestaña === "compartir"}" data-tab="compartir">Compartir</button>
       </div>
       <div id="vista"></div>`;
     app.querySelector("#salir").addEventListener("click", async () => {
@@ -99,8 +99,9 @@ function renderDashboard(app, tienda) {
     app.querySelectorAll("[data-tab]").forEach((b) =>
       b.addEventListener("click", () => { pestaña = b.dataset.tab; pintar(); }));
     const vista = app.querySelector("#vista");
-    const vistas = { productos: renderProductos, pedidos: renderPedidos, compartir: renderCompartir };
-    limpiar = await vistas[pestaña](vista, tienda);
+    const vistas = { tablero: renderTablero, productos: renderProductos, compartir: renderCompartir };
+    const irA = (destino) => { pestaña = destino; pintar(); };
+    limpiar = await vistas[pestaña](vista, tienda, irA);
   };
   pintar();
   return () => limpiar && limpiar();

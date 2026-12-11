@@ -21,7 +21,7 @@ function alEntrar(entradas) {
 /** Marca los elementos de `raiz` para que aparezcan al entrar en pantalla. */
 export function animarEntrada(raiz) {
   const selector = ".card, .hero, .tienda-head, [data-reveal], [data-contar]";
-  const elementos = [...raiz.querySelectorAll(selector)].filter((el) => !el.classList.contains("visible"));
+  const elementos = [...raiz.querySelectorAll(selector)].filter((el) => !el.classList.contains("visible") && !el.closest(".tablero"));
   if (SIN_MOVIMIENTO || !("IntersectionObserver" in window)) {
     elementos.forEach((el) => { el.classList.add("visible"); if (el.dataset.contar !== undefined) contar(el); });
     return;
