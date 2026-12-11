@@ -62,8 +62,8 @@ export function conversacion(p, producto, mensajes) {
   return `
     <header class="detalle-head">
       <span class="avatar">${inicial(p.cliente_nombre)}</span>
-      <div><strong>${esc(p.cliente_nombre)}</strong><br><span class="small muted">+${esc(tel)} · WhatsApp</span></div>
-      <a class="btn btn-wa btn-small" style="margin-left:auto" target="_blank" rel="noopener" href="https://wa.me/${esc(tel)}">Abrir WhatsApp</a>
+      <div class="detalle-nombre"><strong>${esc(p.cliente_nombre)}</strong><span class="small muted">+${esc(tel)}</span></div>
+      <a class="btn btn-wa btn-small btn-abrir" target="_blank" rel="noopener" title="Abrir WhatsApp" href="https://wa.me/${esc(tel)}">Abrir WA</a>
     </header>
     <div class="chat hilo">${eventos(p, producto, mensajes)}</div>
     <form class="composer" id="composer">

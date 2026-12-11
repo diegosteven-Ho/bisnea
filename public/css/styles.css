@@ -367,3 +367,40 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--m
   .composer-fila { flex-wrap: wrap; }
   .composer-fila textarea { flex-basis: 100%; }
 }
+
+/* Tablero v3: ajuste de ancho, encabezado, composer y scroll interno */
+main:has(.tablero) { max-width: 1480px; }
+.tablero { grid-template-columns: minmax(240px, 290px) minmax(0, 1fr) minmax(300px, 340px); height: calc(100vh - 150px); min-height: 480px; }
+.tablero .col { min-width: 0; overflow: hidden; animation-duration: .2s; }
+.chats h3, .lateral h3 { margin: 0; }
+.detalle-head > .avatar { flex: 0 0 auto; }
+.detalle-nombre { display: grid; min-width: 0; flex: 1; line-height: 1.25; }
+.detalle-nombre > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.btn-abrir { flex: 0 0 auto; padding: .35rem .8rem; font-size: .8rem; white-space: nowrap; }
+.hilo { min-height: 0; }
+.composer { min-width: 0; flex: 0 0 auto; }
+.composer-fila { min-width: 0; }
+.composer-fila textarea { min-width: 0; flex: 1 1 0; }
+.composer-fila .btn { flex: 0 0 auto; white-space: nowrap; }
+.rapidas { max-width: 100%; }
+.burbuja-producto { display: flex; align-items: center; gap: .65rem; max-width: min(300px, 90%); padding: .45rem; }
+.burbuja-producto img, .burbuja-producto .sin-foto { flex: 0 0 auto; width: 56px; height: 56px; aspect-ratio: auto; border-radius: 12px; }
+.burbuja-producto > span { padding: 0 .25rem 0 0; min-width: 0; font-size: .88rem; overflow-wrap: anywhere; }
+.lateral .tabs { flex: 0 0 auto; }
+.lateral-cuerpo { flex: 1; min-height: 0; padding-bottom: .5rem; gap: .5rem; }
+.lateral-cuerpo .btn-grande { position: sticky; bottom: 0; flex: 0 0 auto; box-shadow: 0 -8px 12px -6px rgba(245, 245, 247, .95); }
+.resumen > .chat-texto { flex: 1; }
+.chat-lista { flex: 1; min-height: 0; }
+@media (max-width: 1100px) {
+  .tablero { grid-template-columns: minmax(220px, 260px) minmax(0, 1fr); height: auto; }
+  .tablero .chats, .tablero .detalle { height: calc(100vh - 150px); min-height: 460px; }
+  .tablero .lateral { grid-column: 1 / -1; max-height: none; }
+  .lateral-cuerpo { overflow: visible; }
+}
+@media (max-width: 640px) {
+  .tablero { grid-template-columns: 1fr; }
+  .tablero .chats { height: auto; min-height: 0; max-height: 320px; }
+  .tablero .detalle { height: 78vh; min-height: 440px; max-height: none; }
+  .composer-fila .btn { flex: 1 1 auto; }
+  .btn-abrir, .composer-fila .btn { min-height: 44px; }
+}
