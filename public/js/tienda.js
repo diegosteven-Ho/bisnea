@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js";
+import { celebrar } from "./animaciones.js";
 import { esc, dinero, toast, mensajeError, fotoProducto, soloDigitos } from "./ui.js";
 
 const MAX_CANTIDAD = 20;
@@ -99,6 +100,7 @@ function abrirPedido(tienda, producto) {
     boton.disabled = false;
     if (error) return toast(mensajeError(error), "error");
 
+    celebrar(boton);
     const texto = encodeURIComponent(mensajeWhatsApp(tienda, data, form));
     modal.querySelector(".card").innerHTML = `
       <h2>¡Pedido recibido! 🎉</h2>

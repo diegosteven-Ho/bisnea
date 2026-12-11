@@ -451,3 +451,62 @@ main:has(.tablero) { max-width: none; padding: .75rem 1rem 1rem; }
 .pago-op input { position: absolute; opacity: 0; pointer-events: none; }
 .pago-op.elegida { border-color: var(--morado); box-shadow: 0 0 0 3px var(--morado-suave); }
 .pago-op:disabled { cursor: default; opacity: .6; }
+
+/* ---------- Más animaciones ---------- */
+/* Fondo "aurora" que se mueve lento */
+body::before {
+  content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40% 35% at 20% 80%, rgba(240, 160, 130, .22), transparent 70%),
+    radial-gradient(35% 30% at 80% 20%, rgba(124, 92, 245, .18), transparent 70%),
+    radial-gradient(30% 30% at 60% 70%, rgba(124, 92, 245, .10), transparent 70%);
+  animation: aurora 24s ease-in-out infinite alternate;
+}
+@keyframes aurora {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-4%, 3%) scale(1.06); }
+  100% { transform: translate(3%, -2%) scale(1.02); }
+}
+
+/* Cambio de pantalla suave */
+main > * { animation: entra .35s cubic-bezier(.2, .8, .2, 1); }
+
+/* Logo del hero flotando y botón con brillo */
+.hero img { animation: flota 5s ease-in-out infinite; }
+@keyframes flota { 50% { transform: translateY(-6px); } }
+.hero .btn { position: relative; overflow: hidden; }
+.hero .btn::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-120%);
+  background: linear-gradient(100deg, transparent 30%, rgba(124, 92, 245, .25) 50%, transparent 70%);
+  animation: brillo 3.2s ease-in-out infinite 1.2s;
+}
+@keyframes brillo { 60%, 100% { transform: translateX(120%); } }
+
+/* Productos: zoom suave de la foto */
+.producto .foto { overflow: hidden; }
+.producto .foto img { transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.producto:hover .foto img { transform: scale(1.05); }
+
+/* Tablero: microinteracciones */
+.chat-item { transition: background .2s, transform .2s, box-shadow .2s; }
+.chat-item:hover { transform: translateX(2px); }
+.chat-item.activo { animation: selecciona .25s ease; }
+@keyframes selecciona { from { transform: scale(.98); } }
+.e-nuevo { position: relative; padding-left: 1.05rem; }
+.e-nuevo::before { content: ""; position: absolute; left: .45rem; top: 50%; width: .35rem; height: .35rem; margin-top: -.175rem;
+  border-radius: 50%; background: currentColor; animation: pulso 1.4s infinite; }
+.lateral-cuerpo > *, .detalle > * { animation: entra .25s cubic-bezier(.2, .8, .2, 1) both; }
+.envio-op.elegida, .pago-op.elegida { animation: pop-sel .3s cubic-bezier(.2, .9, .3, 1.4); }
+@keyframes pop-sel { from { transform: scale(.94); } }
+.btn-grande { position: relative; overflow: hidden; }
+.mini-stats > div { transition: transform .2s; }
+.mini-stats > div:hover { transform: translateY(-2px); }
+
+/* Cargando con brillo */
+.vacio { background: linear-gradient(90deg, var(--gris) 40%, #b9b3d6 50%, var(--gris) 60%) 0 0 / 300% 100%;
+  -webkit-background-clip: text; background-clip: text; animation: carga 1.8s linear infinite; }
+.vacio .btn, .vacio a { -webkit-text-fill-color: initial; }
+@keyframes carga { to { background-position: -300% 0; } }
+
+/* Confeti al crear la guía */
+.confeti { position: fixed; width: 8px; height: 8px; border-radius: 2px; pointer-events: none; z-index: 80; }

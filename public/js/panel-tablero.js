@@ -1,5 +1,6 @@
 import { supabase } from "./supabase.js";
 import { esc, dinero, toast, mensajeError, whatsappInternacional } from "./ui.js";
+import { celebrar } from "./animaciones.js";
 import { EMPRESAS, listaChats, conversacion, panelPedido, panelInventario } from "./tablero-vistas.js";
 
 // Tablero único tipo bandeja: chats, conversación con el cliente y panel del pedido.
@@ -146,6 +147,7 @@ export async function renderTablero(vista, tienda, irA) {
     boton.disabled = true;
     const { data, error } = await supabase.rpc("enviar_pedido", { p_pedido: ui.seleccionado, p_empresa: ui.empresa });
     if (error) { boton.disabled = false; return toast(mensajeError(error), "error"); }
+    celebrar(boton);
     toast(`🚚 Guía ${EMPRESAS[data.empresa].nombre} creada · ${data.guia}`);
     await recargar();
   };
@@ -176,7 +178,7 @@ export async function renderTablero(vista, tienda, irA) {
     const p = actual();
     if (!accion || !p) return;
     if (accion === "crear-guia") return crearGuia(e.target.closest("button"));
-    if (accion === "entregado") return cambiarEstado("entregado");
+    if (accion === "entregado") { celebrar(e.target.closest("button")); return cambiarEstado("entregado"); }
     if (accion === "cancelar") return cambiarEstado("cancelado");
     if (accion === "confirmar") {
       const texto = mensajeConfirmacion(tienda, p, productoDe(p));
