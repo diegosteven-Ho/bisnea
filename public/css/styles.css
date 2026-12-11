@@ -638,3 +638,16 @@ main > * { animation: entra .35s cubic-bezier(.2, .8, .2, 1); }
 .envio-op.elegida { background: var(--morado-claro); }
 .envio-op.elegida::after { position: static; margin-left: auto; order: 9; width: 1.1rem; height: 1.1rem; }
 .campo { padding: .5rem .65rem; font-size: .86rem; }
+
+/* Hero: collage ordenado en cuadrícula, bordes y espacios parejos */
+.hero-split h1 { font-size: clamp(2.4rem, 4.6vw, 3.9rem); }
+.hero-split .titular .palabra { white-space: nowrap; }
+.hero-collage { height: auto; display: grid; grid-template-columns: 1.15fr 1fr; grid-template-rows: 1fr 1fr; gap: .75rem;
+  aspect-ratio: 1 / 1; max-width: 520px; justify-self: end; width: 100%; }
+.hero-collage img { position: static; width: 100% !important; height: 100% !important; border-radius: 12px;
+  object-fit: cover; background: #fff; box-shadow: 0 10px 30px rgba(60, 50, 110, .12); animation: none; }
+.hero-collage .c1 { grid-row: 1 / 3; }
+.hero-collage .c2, .hero-collage .c4 { object-fit: contain; padding: .75rem; }
+.hero-collage .c3 { display: none; }
+.hero-toast { left: -1.25rem; top: auto; bottom: 1.25rem; border-radius: 10px; animation: toast-hero 4s ease-in-out infinite; }
+@media (max-width: 860px) { .hero-collage { max-width: none; justify-self: stretch; aspect-ratio: 4 / 3; } .hero-toast { left: .5rem; } }
