@@ -549,3 +549,24 @@ main > * { animation: entra .35s cubic-bezier(.2, .8, .2, 1); }
 .tabla tbody tr.activa { background: var(--morado-claro); }
 .filtros input, .filtros select { padding: .45rem .7rem; font-size: .85rem; border-radius: 8px; }
 @media (max-width: 900px) { .graficas { grid-template-columns: 1fr; } }
+
+/* Propuesta de valor en la portada */
+.propuesta { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1rem; margin: 1.5rem 0; }
+.propuesta-texto { grid-column: 1 / -1; padding: 2rem; }
+.propuesta-texto h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); margin: .25rem 0 .75rem; }
+.propuesta-texto p.muted { font-size: 1.12rem; max-width: 760px; line-height: 1.5; }
+.comparativa { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.comp-col { padding: .9rem; border-radius: 10px; background: rgba(255, 255, 255, .55); }
+.comp-col ul { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; gap: .55rem; font-size: .95rem; }
+.comp-col:not(.bisnea) li { color: var(--gris); text-decoration: line-through; text-decoration-color: rgba(0, 0, 0, .25); }
+.comp-col.bisnea { background: var(--morado); color: #fff; box-shadow: 0 12px 30px rgba(124, 92, 245, .3); }
+.comp-col.bisnea .small { opacity: .85; }
+.ejemplo { display: grid; align-content: center; gap: .6rem; }
+.ejemplo p { margin: 0; font-size: 1.1rem; }
+.ejemplo-num { display: flex; align-items: baseline; gap: .5rem; }
+.ejemplo-num .num { font-size: 2.6rem; font-weight: 600; letter-spacing: -.04em; }
+@media (max-width: 800px) {
+  .propuesta { grid-template-columns: 1fr; }
+  .comparativa { grid-template-columns: 1fr; }
+  .propuesta-texto { padding: 1.4rem; }
+}

@@ -49,18 +49,49 @@ function flujo() {
     </section>`;
 }
 
+
+function propuesta() {
+  return `
+    <section class="propuesta">
+      <div class="card propuesta-texto" data-reveal>
+        <p class="eyebrow">La propuesta</p>
+        <h2>Genera ingresos sin tener costos.</h2>
+        <p class="muted">Todos necesitamos ingresos extra. Lo que nos frena a emprender es el gasto inicial:
+          comprar inventario, guardarlo y arriesgarte a que no se venda. En Bisnea eso no existe.
+          Elegís productos de catálogos de proveedores locales, les ponés tu ganancia y compartís tu link.
+          Cuando alguien compra, el proveedor despacha, Xpress entrega y cobra, y cada lunes te pagamos.</p>
+      </div>
+      <div class="card comparativa" data-reveal>
+        <div class="comp-col"><span class="small muted">Emprender como siempre</span>
+          <ul><li>💸 $500 – $2,000 en inventario</li><li>📦 Bodega o cuarto lleno de cajas</li>
+            <li>⚠️ Riesgo de quedarte con producto</li><li>🚗 Vos entregás y cobrás</li><li>⏳ Semanas para empezar</li></ul></div>
+        <div class="comp-col bisnea"><span class="small">Con Bisnea</span>
+          <ul><li>✅ <strong>$0</strong> de inventario</li><li>✅ Sin bodega</li><li>✅ Cero riesgo: solo vendés lo que ya te pidieron</li>
+            <li>✅ Xpress o C807 entregan y cobran</li><li>✅ Tu tienda lista en 1 minuto</li></ul></div>
+      </div>
+      <div class="card ejemplo" data-reveal>
+        <span class="small muted">Ejemplo</span>
+        <p>Vendés <strong>10 gorras</strong> a la semana con <strong>$5</strong> de ganancia cada una</p>
+        <div class="ejemplo-num"><span class="num" data-contar="50" data-prefijo="$">$0</span><span class="small muted">a la semana</span></div>
+        <div class="ejemplo-num"><span class="num acento" data-contar="200" data-prefijo="$">$0</span><span class="small muted">al mes · invirtiendo $0</span></div>
+      </div>
+    </section>`;
+}
+
 export function renderLanding(app) {
   app.innerHTML = `
     <section class="hero">
       <img src="/favicon.png" alt="Logo de Bisnea">
       <p class="eyebrow" style="margin:1.5rem 0 0">Nuevo en El Salvador</p>
       <h1 class="titular" style="margin-top:.25rem">${titularAnimado("Vende sin gastar")}<br>${titularAnimado("en inventario.")}</h1>
-      <p>Tu tienda por WhatsApp en un minuto. Elegí productos de catálogos compartidos y poné tu ganancia.
-         <strong>La entrega y el cobro contra entrega</strong> los hace el aliado logístico.</p>
+      <p>Todos necesitamos ingresos, y lo que nos frena a emprender es el gasto inicial en inventario.
+         <strong>Con Bisnea empezás a tener ingresos con costo $0.</strong></p>
       <a href="/panel" class="btn" data-link>Abrir mi tienda gratis</a>
     </section>
 
     ${marquee()}
+
+    ${propuesta()}
 
     <section class="stats">
       <div class="card stat"><div class="num" data-contar="166">0</div><span class="muted">Productos listos para vender</span></div>
