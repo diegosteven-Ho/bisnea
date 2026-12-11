@@ -1,0 +1,772 @@
+[
+  {
+    "archivo": "zg-001.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis negros clásicos"
+  },
+  {
+    "archivo": "zg-004.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis gamuza gris acolchados"
+  },
+  {
+    "archivo": "zg-006.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis gamuza negro rojo"
+  },
+  {
+    "archivo": "zg-007.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis gamuza negro franja blanca"
+  },
+  {
+    "archivo": "zg-008.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis blancos tres franjas"
+  },
+  {
+    "archivo": "zg-009.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis charol negro estrella"
+  },
+  {
+    "archivo": "zg-010.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis gamuza negro blanco"
+  },
+  {
+    "archivo": "zg-011.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis blanco azul retro"
+  },
+  {
+    "archivo": "zg-012.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis gamuza negro franjas"
+  },
+  {
+    "archivo": "zg-013.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis skate negro blanco"
+  },
+  {
+    "archivo": "zg-014.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis negros cordones extra"
+  },
+  {
+    "archivo": "zg-016.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis gamuza negro estampado"
+  },
+  {
+    "archivo": "zg-017.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis bajos negro gris"
+  },
+  {
+    "archivo": "zg-018.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis blancos detalle azul"
+  },
+  {
+    "archivo": "zg-019.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis skate negro total"
+  },
+  {
+    "archivo": "zg-020.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis skate logo blanco"
+  },
+  {
+    "archivo": "zg-021.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis skate negro morado"
+  },
+  {
+    "archivo": "zg-022.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis skate blanco negro"
+  },
+  {
+    "archivo": "zg-023.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis skate negro dorado"
+  },
+  {
+    "archivo": "zg-024.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running negro total"
+  },
+  {
+    "archivo": "zg-025.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running gris oscuro"
+  },
+  {
+    "archivo": "zg-026.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running negro gris"
+  },
+  {
+    "archivo": "zg-027.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running blanco plateado"
+  },
+  {
+    "archivo": "zg-028.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running gris"
+  },
+  {
+    "archivo": "zg-029.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running crema"
+  },
+  {
+    "archivo": "zg-031.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running blanco rosa"
+  },
+  {
+    "archivo": "zg-032.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running blanco celeste"
+  },
+  {
+    "archivo": "zg-034.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running hueso verde"
+  },
+  {
+    "archivo": "zg-036.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running lila"
+  },
+  {
+    "archivo": "zg-037.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running negro blanco"
+  },
+  {
+    "archivo": "zg-038.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running rosa vino"
+  },
+  {
+    "archivo": "zg-039.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running menta rosa"
+  },
+  {
+    "archivo": "zg-040.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running fucsia azul"
+  },
+  {
+    "archivo": "zg-041.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running gris coral"
+  },
+  {
+    "archivo": "zg-042.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running beige rosa"
+  },
+  {
+    "archivo": "zg-045.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis blancos contorno negro"
+  },
+  {
+    "archivo": "zg-046.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis blancos celeste"
+  },
+  {
+    "archivo": "zg-047.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis blancos contorno azul"
+  },
+  {
+    "archivo": "zg-049.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis negros edición roja"
+  },
+  {
+    "archivo": "zg-050.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis blancos clásicos"
+  },
+  {
+    "archivo": "zg-051.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis bajos blanco negro"
+  },
+  {
+    "archivo": "zg-052.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis blancos rojo azul"
+  },
+  {
+    "archivo": "zg-053.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis bota azul cielo"
+  },
+  {
+    "archivo": "zg-054.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis bota negro gris"
+  },
+  {
+    "archivo": "zg-055.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis bota rojo blanco"
+  },
+  {
+    "archivo": "zg-056.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis bota blanco negro"
+  },
+  {
+    "archivo": "zg-057.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis bota negro vino"
+  },
+  {
+    "archivo": "zg-058.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis bajos verde blanco"
+  },
+  {
+    "archivo": "zg-059.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis bajos café morado"
+  },
+  {
+    "archivo": "zg-060.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis retro blanco vino"
+  },
+  {
+    "archivo": "zg-061.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis blancos suela rosa"
+  },
+  {
+    "archivo": "zg-063.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis estampado suela rosa"
+  },
+  {
+    "archivo": "zg-064.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis negros puntera concha"
+  },
+  {
+    "archivo": "zg-065.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis blanco suela miel"
+  },
+  {
+    "archivo": "zg-066.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis azul suela miel"
+  },
+  {
+    "archivo": "zg-067.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis blancos puntera concha"
+  },
+  {
+    "archivo": "zg-068.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running azul marino"
+  },
+  {
+    "archivo": "zg-069.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running negro suela blanca"
+  },
+  {
+    "archivo": "zg-070.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running café plata"
+  },
+  {
+    "archivo": "zg-071.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running blanco negro"
+  },
+  {
+    "archivo": "zg-072.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running crema celeste"
+  },
+  {
+    "archivo": "zg-073.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running gris plata"
+  },
+  {
+    "archivo": "zg-074.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running blanco rojo"
+  },
+  {
+    "archivo": "zg-075.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis bajos gris blanco"
+  },
+  {
+    "archivo": "zg-076.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis negros letras grandes"
+  },
+  {
+    "archivo": "zg-077.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis bota blanco azul"
+  },
+  {
+    "archivo": "zg-078.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running blanco marino"
+  },
+  {
+    "archivo": "zg-079.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running crema marino"
+  },
+  {
+    "archivo": "zg-080.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis running blanco plata"
+  },
+  {
+    "archivo": "zg-081.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis bajos negro cuadros"
+  },
+  {
+    "archivo": "zg-082.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis bajos gris neón"
+  },
+  {
+    "archivo": "zg-083.jpg",
+    "categoria": "zapato",
+    "nombre": "Tenis bajos negro naranja"
+  },
+  {
+    "archivo": "zg-084.jpg",
+    "categoria": "zapato",
+    "nombre": "Guayos sintética rosa"
+  },
+  {
+    "archivo": "zg-085.jpg",
+    "categoria": "zapato",
+    "nombre": "Guayos sintética negro charol"
+  },
+  {
+    "archivo": "zg-086.jpg",
+    "categoria": "zapato",
+    "nombre": "Zapatillas fútbol blanco dorado"
+  },
+  {
+    "archivo": "zg-087.jpg",
+    "categoria": "zapato",
+    "nombre": "Guayos sintética rojo blanco"
+  },
+  {
+    "archivo": "zg-089.jpg",
+    "categoria": "zapato",
+    "nombre": "Guayos sintética plata neón"
+  },
+  {
+    "archivo": "zg-090.jpg",
+    "categoria": "zapato",
+    "nombre": "Guayos tacos celeste fucsia"
+  },
+  {
+    "archivo": "zg-092.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra letra roja"
+  },
+  {
+    "archivo": "zg-093.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra bordado dorado"
+  },
+  {
+    "archivo": "zg-094.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra ángel bordado"
+  },
+  {
+    "archivo": "zg-095.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra estrellas color"
+  },
+  {
+    "archivo": "zg-096.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra cruces bordadas"
+  },
+  {
+    "archivo": "zg-098.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra luna estrellas"
+  },
+  {
+    "archivo": "zg-099.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra pedrería blanca"
+  },
+  {
+    "archivo": "zg-101.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra letras rojas"
+  },
+  {
+    "archivo": "zg-102.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra bordado religioso"
+  },
+  {
+    "archivo": "zg-103.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra ilustración azul"
+  },
+  {
+    "archivo": "zg-104.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra lunares blancos"
+  },
+  {
+    "archivo": "zg-105.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra letras japonesas"
+  },
+  {
+    "archivo": "zg-106.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra pedrería multicolor"
+  },
+  {
+    "archivo": "zg-107.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra flores rosadas"
+  },
+  {
+    "archivo": "zg-108.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra crema visera negra"
+  },
+  {
+    "archivo": "zg-109.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra beige bordado morado"
+  },
+  {
+    "archivo": "zg-110.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra visera morada"
+  },
+  {
+    "archivo": "zg-111.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra azul rey clásica"
+  },
+  {
+    "archivo": "zg-112.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra roja clásica"
+  },
+  {
+    "archivo": "zg-113.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra tono sobre tono"
+  },
+  {
+    "archivo": "zg-114.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra flores cerezo"
+  },
+  {
+    "archivo": "zg-115.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra café letras blancas"
+  },
+  {
+    "archivo": "zg-116.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra visera roja"
+  },
+  {
+    "archivo": "zg-117.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra azul marino parche"
+  },
+  {
+    "archivo": "zg-118.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra roja letra gótica"
+  },
+  {
+    "archivo": "zg-119.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra japonesa roja"
+  },
+  {
+    "archivo": "zg-120.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra logo llamas"
+  },
+  {
+    "archivo": "zg-121.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra crema llamas rojas"
+  },
+  {
+    "archivo": "zg-122.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra bandera mexicana"
+  },
+  {
+    "archivo": "zg-128.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra vino parche aniversario"
+  },
+  {
+    "archivo": "zg-129.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra azul letras blancas"
+  },
+  {
+    "archivo": "zg-130.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra roja plana clásica"
+  },
+  {
+    "archivo": "zg-135.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra parche aniversario"
+  },
+  {
+    "archivo": "zg-136.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra roja doble logo"
+  },
+  {
+    "archivo": "zg-137.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra plana clásica"
+  },
+  {
+    "archivo": "zg-142.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra pájaro azul"
+  },
+  {
+    "archivo": "zg-143.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra azul marino bordado crema"
+  },
+  {
+    "archivo": "zg-144.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra parche campeones"
+  },
+  {
+    "archivo": "zg-145.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra azul marino parches"
+  },
+  {
+    "archivo": "zg-148.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra visera roja logo"
+  },
+  {
+    "archivo": "zg-150.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra roja letras cursivas"
+  },
+  {
+    "archivo": "zg-153.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra doble logo"
+  },
+  {
+    "archivo": "zg-154.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra personajes bordados"
+  },
+  {
+    "archivo": "zg-155.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra verde ángel bordado"
+  },
+  {
+    "archivo": "zg-156.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra parche corazones"
+  },
+  {
+    "archivo": "zg-157.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra roja parche lateral"
+  },
+  {
+    "archivo": "zg-158.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra azul garra roja"
+  },
+  {
+    "archivo": "zg-159.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra rosa bordada"
+  },
+  {
+    "archivo": "zg-160.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra roja paloma bordada"
+  },
+  {
+    "archivo": "zg-162.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra roja dragón bordado"
+  },
+  {
+    "archivo": "zg-163.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra letras colores"
+  },
+  {
+    "archivo": "zg-164.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra parches divertidos"
+  },
+  {
+    "archivo": "zg-165.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra flores visera"
+  },
+  {
+    "archivo": "zg-166.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra crema multilogos"
+  },
+  {
+    "archivo": "zg-167.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra cadena bordada"
+  },
+  {
+    "archivo": "zg-168.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra café parches divertidos"
+  },
+  {
+    "archivo": "zg-169.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra roja dragón dorado"
+  },
+  {
+    "archivo": "zg-170.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra paisley blanco"
+  },
+  {
+    "archivo": "zg-171.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra cuervo morado"
+  },
+  {
+    "archivo": "zg-172.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra multilogos béisbol"
+  },
+  {
+    "archivo": "zg-173.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra multilogos fútbol"
+  },
+  {
+    "archivo": "zg-174.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra rosas bordadas"
+  },
+  {
+    "archivo": "zg-175.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra llamas blancas"
+  },
+  {
+    "archivo": "zg-177.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra mapa bordado"
+  },
+  {
+    "archivo": "zg-178.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra total"
+  },
+  {
+    "archivo": "zg-179.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra toro rojo"
+  },
+  {
+    "archivo": "zg-180.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra letra dorada"
+  },
+  {
+    "archivo": "zg-181.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra parche estrella"
+  },
+  {
+    "archivo": "zg-182.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra logo rosado"
+  },
+  {
+    "archivo": "zg-183.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra negra detalles dorados"
+  },
+  {
+    "archivo": "zg-184.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra roja logo clásico"
+  },
+  {
+    "archivo": "zg-185.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra azul plana clásica"
+  },
+  {
+    "archivo": "zg-186.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra roja recta clásica"
+  },
+  {
+    "archivo": "zg-187.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra verde logo blanco"
+  },
+  {
+    "archivo": "zg-188.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra roja logo blanco"
+  },
+  {
+    "archivo": "zg-189.jpg",
+    "categoria": "gorra",
+    "nombre": "Gorra azul logo blanco"
+  }
+]

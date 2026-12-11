@@ -1,0 +1,1 @@
+-- Migración vacía (el comando que la creó no escribió contenido); los datos están en catalogos_con_productos.
