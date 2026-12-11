@@ -52,7 +52,7 @@ function flujo() {
 
 function propuesta() {
   return `
-    <section class="propuesta">
+    <section class="propuesta" id="propuesta">
       <div class="card propuesta-texto" data-reveal>
         <p class="eyebrow">La propuesta</p>
         <h2>Genera ingresos sin tener costos.</h2>
@@ -80,13 +80,29 @@ function propuesta() {
 
 export function renderLanding(app) {
   app.innerHTML = `
-    <section class="hero">
-      <img src="/favicon.png" alt="Logo de Bisnea">
-      <p class="eyebrow" style="margin:1.5rem 0 0">Nuevo en El Salvador</p>
-      <h1 class="titular" style="margin-top:.25rem">${titularAnimado("Vende sin gastar")}<br>${titularAnimado("en inventario.")}</h1>
-      <p>Todos necesitamos ingresos, y lo que nos frena a emprender es el gasto inicial en inventario.
-         <strong>Con Bisnea empezás a tener ingresos con costo $0.</strong></p>
-      <a href="/panel" class="btn" data-link>Abrir mi tienda gratis</a>
+    <section class="hero hero-split">
+      <div class="hero-texto">
+        <span class="pildora">🇸🇻 Para emprendedores en El Salvador</span>
+        <h1 class="titular">${titularAnimado("Vende sin gastar")}<br>${titularAnimado("en inventario.")}</h1>
+        <p class="hero-sub">Abrí tu tienda por WhatsApp en un minuto, elegí productos de proveedores locales y poné tu ganancia.
+          <strong>Nosotros despachamos, entregamos y cobramos.</strong> Vos solo compartís tu link.</p>
+        <div class="fila hero-ctas">
+          <a href="/panel" class="btn" data-link>Abrir mi tienda gratis</a>
+          <a href="#propuesta" class="btn btn-ghost" data-scroll>Ver cómo funciona</a>
+        </div>
+        <ul class="confianza">
+          <li><strong>$0</strong> de inventario</li>
+          <li>Pago <strong>contra entrega</strong></li>
+          <li>Te pagamos <strong>cada lunes</strong></li>
+        </ul>
+      </div>
+      <div class="hero-collage" aria-hidden="true">
+        <img class="c1" src="/img/zg/zg-092.jpg" alt="">
+        <img class="c2" src="/img/productos/hogar-estufa.jpg" alt="">
+        <img class="c3" src="/img/zg/zg-012.jpg" alt="">
+        <img class="c4" src="/img/productos/active-top.jpg" alt="">
+        <div class="hero-toast"><span class="avatar">M</span><span><strong>Nuevo pedido</strong><br><span class="small muted">Gorra azul · ganaste $5</span></span></div>
+      </div>
     </section>
 
     ${marquee()}
@@ -120,5 +136,13 @@ export function renderLanding(app) {
         <p class="muted">Tus clientes piden, Xpress entrega y cobra. Cada semana te pagamos tu ganancia.</p></div>
     </section>
   `;
-  return chatEnSecuencia(app.querySelector("#chat-demo"), CHAT_DEMO);
+  const alScroll = (e) => {
+    const link = e.target.closest("[data-scroll]");
+    if (!link) return;
+    e.preventDefault();
+    app.querySelector(link.getAttribute("href"))?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  app.addEventListener("click", alScroll);
+  const pararChat = chatEnSecuencia(app.querySelector("#chat-demo"), CHAT_DEMO);
+  return () => { pararChat(); app.removeEventListener("click", alScroll); };
 }
