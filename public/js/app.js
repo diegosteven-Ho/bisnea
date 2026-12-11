@@ -46,10 +46,10 @@ router();
 // Muestra el acceso "Admin" en la barra solo a administradores.
 async function mostrarAccesoAdmin() {
   const nav = document.querySelector(".topbar nav");
-  nav.querySelector("[data-admin]")?.remove();
   const { data: { session } } = await supabase.auth.getSession();
-  if (!session) return;
-  const { data: esAdmin } = await supabase.rpc("es_admin");
+  const { data: esAdmin } = session ? await supabase.rpc("es_admin") : { data: false };
+  // Se revisa después de las consultas: varios eventos de sesión pueden llegar a la vez.
+  nav.querySelectorAll("[data-admin]").forEach((el) => el.remove());
   if (!esAdmin) return;
   nav.insertAdjacentHTML("afterbegin", '<a href="/admin" class="btn btn-ghost btn-small" data-link data-admin>Admin</a>');
 }
