@@ -1,13 +1,84 @@
+import { chatEnSecuencia } from "./animaciones.js";
+
+const FOTOS_MARQUEE = [
+  "zg-001", "zg-092", "zg-012", "zg-102", "zg-021", "zg-110", "zg-029",
+  "zg-118", "zg-040", "zg-135", "zg-051", "zg-150", "zg-059", "zg-160",
+];
+
+const CHAT_DEMO = [
+  { lado: "cliente", texto: "Hola 👋 ¿tenés la gorra negra?" },
+  { lado: "tienda", texto: "¡Sí! $22 y pagás al recibir 🧢" },
+  { lado: "cliente", texto: "Va, la quiero. Col. Escalón" },
+  { lado: "sistema", texto: "✅ Pedido confirmado" },
+  { lado: "sistema", texto: "🚚 Xpress en camino" },
+  { lado: "sistema", texto: "💸 Entregado y cobrado · ganaste $7" },
+];
+
+function titularAnimado(texto) {
+  return texto.split(" ").map((palabra, i) =>
+    `<span class="palabra" style="--i:${i}">${palabra}</span>`).join(" ");
+}
+
+function marquee() {
+  const fotos = FOTOS_MARQUEE.map((f) => `<img src="/img/zg/${f}.jpg" alt="" loading="lazy">`).join("");
+  return `
+    <section class="marquee" aria-label="Productos del catálogo">
+      <div class="marquee-pista">${fotos}${fotos}</div>
+    </section>`;
+}
+
+function flujo() {
+  return `
+    <section class="card flujo" data-reveal>
+      <h2>Así viaja cada pedido</h2>
+      <svg viewBox="0 0 600 120" role="img" aria-label="Del proveedor a tu cliente pasando por tu tienda">
+        <path id="ruta" d="M60 60 C 180 0, 240 120, 300 60 S 420 0, 540 60" fill="none"
+          stroke="var(--morado)" stroke-opacity=".25" stroke-width="3" stroke-dasharray="6 8"/>
+        <circle r="7" fill="var(--morado)">
+          <animateMotion dur="4s" repeatCount="indefinite" rotate="auto"><mpath href="#ruta"/></animateMotion>
+        </circle>
+        <circle r="5" fill="var(--naranja)">
+          <animateMotion dur="4s" begin="2s" repeatCount="indefinite"><mpath href="#ruta"/></animateMotion>
+        </circle>
+        <g font-size="15" font-weight="600" text-anchor="middle" fill="currentColor">
+          <circle cx="60" cy="60" r="22" fill="#fff"/><text x="60" y="66">🏭</text><text x="60" y="110">Proveedor</text>
+          <circle cx="300" cy="60" r="22" fill="#fff"/><text x="300" y="66">🧢</text><text x="300" y="110">Tu tienda</text>
+          <circle cx="540" cy="60" r="22" fill="#fff"/><text x="540" y="66">🏠</text><text x="540" y="110">Tu cliente</text>
+        </g>
+      </svg>
+    </section>`;
+}
+
 export function renderLanding(app) {
   app.innerHTML = `
     <section class="hero">
       <img src="/favicon.png" alt="Logo de Bisnea">
       <p class="eyebrow" style="margin:1.5rem 0 0">Nuevo en El Salvador</p>
-      <h1 style="margin-top:.25rem">Tu tienda por WhatsApp.<br>Sin inventario.</h1>
+      <h1 class="titular" style="margin-top:.25rem">${titularAnimado("Tu tienda por WhatsApp.")}<br>${titularAnimado("Sin inventario.")}</h1>
       <p>Elegí productos de catálogos compartidos, poné tu ganancia y vendé.
-         <strong>Sin inventario:</strong> la entrega y el cobro contra entrega los hace el aliado logístico.</p>
+         <strong>La entrega y el cobro contra entrega</strong> los hace el aliado logístico.</p>
       <a href="/panel" class="btn" data-link>Abrir mi tienda gratis</a>
     </section>
+
+    ${marquee()}
+
+    <section class="stats">
+      <div class="card stat"><div class="num" data-contar="166">0</div><span class="muted">Productos listos para vender</span></div>
+      <div class="card stat"><div class="num" data-contar="3">0</div><span class="muted">Catálogos compartidos</span></div>
+      <div class="card stat"><div class="num" data-contar="0" data-prefijo="$">$0</div><span class="muted">Inventario que necesitás</span></div>
+    </section>
+
+    <section class="demo">
+      <div class="card" data-reveal>
+        <span class="chip chip-naranja">En vivo</span>
+        <h2 style="margin-top:.75rem">Tap, tap, vendido.</h2>
+        <p class="muted">Tu cliente pide por WhatsApp, Bisnea confirma, Xpress entrega y cobra. Vos solo compartís tu link.</p>
+        <a href="/panel" class="btn btn-small" data-link>Probar ahora</a>
+      </div>
+      <div class="card telefono" data-reveal><div class="chat" id="chat-demo"></div></div>
+    </section>
+
+    ${flujo()}
 
     <section class="pasos">
       <div class="card"><span class="paso-num">1</span><h3>Abrí tu tienda</h3>
@@ -17,13 +88,6 @@ export function renderLanding(app) {
       <div class="card"><span class="paso-num">3</span><h3>Compartí y cobrá</h3>
         <p class="muted">Tus clientes piden, Xpress entrega y cobra. Cada semana te pagamos tu ganancia.</p></div>
     </section>
-
-    <section class="card">
-      <h2>¿Por qué Bisnea?</h2>
-      <p class="muted">En El Salvador mucha gente quiere vender en línea pero no tiene capital para inventario
-        ni sabe armar una tienda. Bisnea es la capa que hace el trabajo pesado: catálogos de proveedores locales,
-        confirmación por WhatsApp, logística y liquidación semanal.</p>
-    </section>
   `;
-  return null;
+  return chatEnSecuencia(app.querySelector("#chat-demo"), CHAT_DEMO);
 }

@@ -1,6 +1,7 @@
 import { renderLanding } from "./landing.js";
 import { renderPanel } from "./panel.js";
 import { renderTienda } from "./tienda.js";
+import { animarEntrada } from "./animaciones.js";
 
 const app = document.getElementById("app");
 let limpiarVista = null;
@@ -18,7 +19,11 @@ async function router() {
     limpiarVista = renderLanding(app);
   }
   window.scrollTo(0, 0);
+  animarEntrada(app);
 }
+
+// Las vistas que pintan contenido después (pestañas, pedidos nuevos) también se animan.
+new MutationObserver(() => animarEntrada(app)).observe(app, { childList: true, subtree: true });
 
 export function navegar(ruta) {
   history.pushState({}, "", ruta);
