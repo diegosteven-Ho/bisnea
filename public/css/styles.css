@@ -656,4 +656,4 @@ main > * { animation: entra .35s cubic-bezier(.2, .8, .2, 1); }
 .hero-collage { aspect-ratio: auto; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; max-width: 560px; }
 .hero-collage .c1 { grid-row: auto; grid-column: 1 / -1; aspect-ratio: 16 / 9; height: auto !important; object-fit: cover; background: #e9e9ea; }
 .hero-collage .c2, .hero-collage .c4 { aspect-ratio: 1 / 1; height: auto !important; padding: 0; object-fit: cover; background: #f5f5f7; }
-.hero-toast { left: -1.25rem; bottom: auto; top: calc(56.25% * 560 / 560 - 2.5rem); }
+.hero-toast { left: -1.25rem; top: auto; bottom: 1.25rem; }
