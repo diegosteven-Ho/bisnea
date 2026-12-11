@@ -97,9 +97,8 @@ export function renderLanding(app) {
         </ul>
       </div>
       <div class="hero-collage" aria-hidden="true">
-        <img class="c1" src="/img/zg/zg-092.jpg" alt="">
+        <img class="c1" src="/img/hero/tenis-negro.jpg" alt="">
         <img class="c2" src="/img/productos/hogar-estufa.jpg" alt="">
-        <img class="c3" src="/img/zg/zg-012.jpg" alt="">
         <img class="c4" src="/img/productos/active-top.jpg" alt="">
         <div class="hero-toast"><span class="avatar">M</span><span><strong>Nuevo pedido</strong><br><span class="small muted">Gorra azul · ganaste $5</span></span></div>
       </div>
