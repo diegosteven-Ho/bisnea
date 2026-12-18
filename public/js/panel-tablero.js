@@ -1,27 +1,26 @@
 import { supabase } from "./supabase.js";
-import { esc, dinero, toast, mensajeError, whatsappInternacional } from "./ui.js";
+import { esc, dinero, toast, mensajeError, whatsappInternacional, precioPublico } from "./ui.js";
+import { cargarProductos } from "./catalogo.js";
+import { agruparCompras } from "./compras.js";
 import { celebrar } from "./animaciones.js";
 import { EMPRESAS, listaChats, conversacion, panelPedido, panelInventario } from "./tablero-vistas.js";
 
 // Tablero único tipo bandeja: chats, conversación con el cliente y panel del pedido.
 
-const LIMITE_PEDIDOS = 100;
+const LIMITE_LINEAS = 300;
 const SEMANA_VACIA = { pedidos: 0, ventas: 0, ganancia: 0 };
-const CAMPOS_PEDIDO = "id, producto_id, productos(nombre, imagen_url), cantidad, cliente_nombre, cliente_telefono, direccion, total, margen_unitario, estado, metodo_pago, empresa_envio, guia, created_at";
+const CAMPOS_PEDIDO = "id, compra_id, producto_id, productos(nombre, imagen_url), cantidad, cliente_nombre, cliente_telefono, direccion, total, margen_unitario, estado, metodo_pago, empresa_envio, guia, created_at";
 
 async function cargar(tiendaId) {
-  const [pedidos, semana, inventario] = await Promise.all([
+  const [pedidos, semana, productos] = await Promise.all([
     supabase.from("pedidos").select(CAMPOS_PEDIDO)
-      .eq("tienda_id", tiendaId).order("created_at", { ascending: false }).limit(LIMITE_PEDIDOS),
+      .eq("tienda_id", tiendaId).order("created_at", { ascending: false }).order("compra_id").order("id").limit(LIMITE_LINEAS),
     supabase.from("liquidacion_semanal").select("pedidos, ventas, ganancia")
       .eq("tienda_id", tiendaId).order("semana", { ascending: false }).limit(1),
-    supabase.from("tienda_productos")
-      .select("margen, productos(id, nombre, precio_base, imagen_url)").eq("tienda_id", tiendaId),
+    cargarProductos(),
   ]);
-  for (const r of [pedidos, semana, inventario]) if (r.error) throw r.error;
-  const productos = inventario.data.filter((i) => i.productos)
-    .map((i) => ({ ...i.productos, margen: Number(i.margen) }));
-  return { pedidos: pedidos.data, semana: semana.data[0] || SEMANA_VACIA, productos };
+  for (const r of [pedidos, semana]) if (r.error) throw r.error;
+  return { pedidos: agruparCompras(pedidos.data, LIMITE_LINEAS), semana: semana.data[0] || SEMANA_VACIA, productos };
 }
 
 async function cargarMensajes(pedidoId) {
@@ -32,13 +31,13 @@ async function cargarMensajes(pedidoId) {
   return data;
 }
 
-function mensajeConfirmacion(tienda, p, producto) {
-  return `¡Hola ${p.cliente_nombre}! Soy ${tienda.nombre} 👋\n` +
-    `Confirmamos tu pedido: ${producto?.nombre || "producto"} × ${p.cantidad}\n` +
+function mensajeConfirmacion(tienda, p) {
+  return `¡Hola ${p.cliente_nombre}! Soy ${tienda.nombre}, de Bisnea 👋\n` +
+    `Confirmamos tu pedido:\n${p.lineas.map((l) => `• ${l.productos?.nombre || "Producto"} × ${l.cantidad}`).join("\n")}\n` +
     `Total contra entrega: ${dinero(p.total)}\nDirección: ${p.direccion}\n¿Todo correcto?`;
 }
 
-export async function renderTablero(vista, tienda, irA) {
+export async function renderTablero(vista, tienda) {
   vista.innerHTML = `<p class="vacio">Cargando tablero…</p>`;
   let datos;
   try {
@@ -48,7 +47,6 @@ export async function renderTablero(vista, tienda, irA) {
     return null;
   }
   let ui = { seleccionado: datos.pedidos[0]?.id || null, filtro: "", pestaña: "orden", empresa: "xpress", mensajes: [] };
-  const productoDe = (p) => datos.productos.find((x) => x.id === p.producto_id) || p.productos;
   const actual = () => datos.pedidos.find((p) => p.id === ui.seleccionado);
 
   vista.innerHTML = `
@@ -60,22 +58,22 @@ export async function renderTablero(vista, tienda, irA) {
       </aside>
       <section class="card col detalle" id="detalle"></section>
       <aside class="card col lateral">
-        <div class="tabs" role="tablist" style="width:100%">
-          <button role="tab" data-pestana="orden">Orden</button>
-          <button role="tab" data-pestana="inventario">Inventario</button>
+        <div class="tabs" role="group" style="width:100%">
+          <button data-pestana="orden">Orden</button>
+          <button data-pestana="inventario">Productos</button>
         </div>
         <div id="lateral" class="lateral-cuerpo"></div>
       </aside>
     </div>`;
 
   const pintarChats = () => {
-    vista.querySelector("#chat-lista").innerHTML = listaChats(datos.pedidos, productoDe, ui.seleccionado, ui.filtro);
+    vista.querySelector("#chat-lista").innerHTML = listaChats(datos.pedidos, ui.seleccionado, ui.filtro);
     vista.querySelector("#total-chats").textContent = datos.pedidos.length;
   };
   const pintarConversacion = () => {
     const p = actual();
     const borrador = vista.querySelector("#composer textarea")?.value || "";
-    vista.querySelector("#detalle").innerHTML = conversacion(p, p && productoDe(p), ui.mensajes);
+    vista.querySelector("#detalle").innerHTML = conversacion(p, ui.mensajes);
     const caja = vista.querySelector("#composer textarea");
     if (caja) caja.value = borrador;
     const hilo = vista.querySelector(".hilo");
@@ -83,9 +81,9 @@ export async function renderTablero(vista, tienda, irA) {
   };
   const pintarLateral = () => {
     const p = actual();
-    vista.querySelectorAll("[data-pestana]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.pestana === ui.pestaña)));
+    vista.querySelectorAll("[data-pestana]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pestana === ui.pestaña)));
     vista.querySelector("#lateral").innerHTML = ui.pestaña === "orden"
-      ? panelPedido(p, p && productoDe(p), ui.empresa)
+      ? panelPedido(p, ui.empresa)
       : panelInventario(datos.productos, datos.semana);
   };
   const pintarTodo = () => { pintarChats(); pintarConversacion(); pintarLateral(); };
@@ -131,13 +129,13 @@ export async function renderTablero(vista, tienda, irA) {
   };
 
   const cambiarEstado = async (estado) => {
-    const { error } = await supabase.from("pedidos").update({ estado }).eq("id", ui.seleccionado);
+    const { error } = await supabase.from("pedidos").update({ estado }).eq("compra_id", actual().compra_id);
     if (error) return toast(mensajeError(error), "error");
     await recargar();
   };
 
   const cambiarPago = async (metodo) => {
-    const { error } = await supabase.from("pedidos").update({ metodo_pago: metodo }).eq("id", ui.seleccionado);
+    const { error } = await supabase.from("pedidos").update({ metodo_pago: metodo }).eq("compra_id", actual().compra_id);
     if (error) return toast(mensajeError(error), "error");
     toast(metodo === "tarjeta" ? "💳 Cobro con tarjeta al recibir" : "💵 Cobro en efectivo al recibir");
     await recargar();
@@ -157,7 +155,6 @@ export async function renderTablero(vista, tienda, irA) {
     if (chat) return abrirChat(chat.dataset.chat);
     const pestaña = e.target.closest("[data-pestana]");
     if (pestaña) { ui = { ...ui, pestaña: pestaña.dataset.pestana }; return pintarLateral(); }
-    if (e.target.closest("[data-ir]")) return irA("productos");
     const empresa = e.target.closest("[data-empresa]");
     if (empresa && !empresa.disabled) { ui = { ...ui, empresa: empresa.dataset.empresa }; return pintarLateral(); }
     const pago = e.target.closest("[data-pago]");
@@ -171,7 +168,7 @@ export async function renderTablero(vista, tienda, irA) {
     const ofrecer = e.target.closest("[data-ofrecer]");
     if (ofrecer) {
       const prod = datos.productos.find((x) => x.id === ofrecer.dataset.ofrecer);
-      if (prod) enviarMensaje(`Te recomiendo: ${prod.nombre} · ${dinero(Number(prod.precio_base) + prod.margen)} contra entrega 🛍️`, false);
+      if (prod) enviarMensaje(`Te recomiendo: ${prod.nombre} · ${dinero(precioPublico(prod))} contra entrega 🛍️`, false);
       return;
     }
     const accion = e.target.closest("[data-accion]")?.dataset.accion;
@@ -181,7 +178,7 @@ export async function renderTablero(vista, tienda, irA) {
     if (accion === "entregado") { celebrar(e.target.closest("button")); return cambiarEstado("entregado"); }
     if (accion === "cancelar") return cambiarEstado("cancelado");
     if (accion === "confirmar") {
-      const texto = mensajeConfirmacion(tienda, p, productoDe(p));
+      const texto = mensajeConfirmacion(tienda, p);
       window.open(`https://wa.me/${whatsappInternacional(p.cliente_telefono)}?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
       enviarMensaje(texto, false);
       return cambiarEstado("confirmado");
@@ -210,13 +207,20 @@ export async function renderTablero(vista, tienda, irA) {
   vista.addEventListener("input", alTeclear);
   vista.addEventListener("keydown", alTeclear);
 
+  let ultimaCompra = null;
   // Realtime: pedidos nuevos, cambios de estado y mensajes llegan solos.
   const canal = supabase.channel(`tablero:${tienda.id}`)
     .on("postgres_changes", { event: "*", schema: "public", table: "pedidos", filter: `tienda_id=eq.${tienda.id}` },
       ({ eventType, new: pedido }) => {
         if (eventType === "INSERT") {
+          // Una compra con varios productos llega como varios avisos: se atiende solo el primero.
+          if (pedido.compra_id === ultimaCompra) return;
+          ultimaCompra = pedido.compra_id;
           toast(`🛒 ¡Nuevo pedido de ${pedido.cliente_nombre}!`);
-          recargar().then(() => abrirChat(pedido.id));
+          recargar().then(() => {
+            const compra = datos.pedidos.find((x) => x.compra_id === pedido.compra_id);
+            if (compra) abrirChat(compra.id);
+          });
           return;
         }
         recargar();

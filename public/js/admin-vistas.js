@@ -1,4 +1,4 @@
-import { esc, dinero } from "./ui.js";
+import { esc, dinero, whatsappInternacional } from "./ui.js";
 
 // Plantillas del panel de administrador: KPIs, gráficas y tablas.
 
@@ -6,18 +6,31 @@ const ESTADOS = {
   pendiente: ["Nuevo", "e-nuevo"], confirmado: ["Confirmado", "e-ok"], en_camino: ["En camino", "e-camino"],
   entregado: ["Entregado", "e-fin"], cancelado: ["Cancelado", "e-cancel"],
 };
+// Siguiente paso de una venta directa, según su estado actual.
+const SIGUIENTE_PASO = {
+  pendiente: ["confirmado", "Confirmar"], confirmado: ["en_camino", "Despachar"], en_camino: ["entregado", "Entregado"],
+};
 const EMPRESAS = { xpress: "Xpress", c807: "C807" };
 const fecha = (iso) => (iso ? new Date(iso).toLocaleDateString("es-SV", { day: "numeric", month: "short" }) : "—");
 const fechaHora = (iso) => new Date(iso).toLocaleString("es-SV", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-export function kpis(vendedores) {
+function accionesDirecta(p) {
+  const paso = SIGUIENTE_PASO[p.estado];
+  if (p.slug || !paso) return "";
+  const [accion, texto] = paso;
+  return `<div class="fila acciones-directa">
+    <button class="btn btn-small" data-accion="${accion}" data-id="${esc(p.id)}" data-compra="${esc(p.compra_id)}">${texto}</button>
+    <button class="btn btn-ghost btn-small" data-accion="cancelado" data-id="${esc(p.id)}" data-compra="${esc(p.compra_id)}">Cancelar</button></div>`;
+}
+
+export function kpis(vendedores, directas) {
   const suma = (k) => vendedores.reduce((a, v) => a + Number(v[k]), 0);
-  const pedidos = suma("pedidos");
-  const ventas = suma("ventas");
-  const entregados = suma("entregados");
-  const cancelados = suma("cancelados");
+  const pedidos = suma("pedidos") + Number(directas.pedidos);
+  const ventas = suma("ventas") + Number(directas.ventas);
+  const entregados = suma("entregados") + Number(directas.entregados);
+  const cancelados = suma("cancelados") + Number(directas.cancelados);
   const tarjetas = [
-    ["Vendedores activos", vendedores.length, ""],
+    ["Vendedores", vendedores.length, ""],
     ["Pedidos", pedidos, ""],
     ["Ventas totales", dinero(ventas), ""],
     ["Pagos a vendedores", dinero(suma("ganancia_vendedor")), "acento"],
@@ -34,7 +47,7 @@ export function graficaDiaria(dias) {
   const max = Math.max(1, ...dias.map((d) => Number(d.ventas)));
   const barras = dias.map((d, i) => {
     const alto = Math.max(2, (Number(d.ventas) / max) * 100);
-    return `<div class="barra" title="${fecha(d.dia)} · ${dinero(d.ventas)} · ${d.pedidos} pedidos">
+    return `<div class="barra" role="img" aria-label="${fecha(d.dia)}: ${dinero(d.ventas)}, ${d.pedidos} pedidos" title="${fecha(d.dia)} · ${dinero(d.ventas)} · ${d.pedidos} pedidos">
       <span style="height:${alto}%; animation-delay:${i * 40}ms"></span><em>${new Date(`${d.dia}T12:00`).getDate()}</em></div>`;
   }).join("");
   const total = dias.reduce((a, d) => a + Number(d.ventas), 0);
@@ -54,51 +67,51 @@ export function graficaCatalogos(catalogos) {
 export function tablaVendedores(vendedores, seleccionada) {
   const filas = vendedores.map((v) => `
     <tr data-tienda="${esc(v.tienda_id)}" class="${v.tienda_id === seleccionada ? "activa" : ""}">
-      <td><strong>${esc(v.tienda)}</strong><br><a class="small" href="/t/${esc(v.slug)}" data-link>/t/${esc(v.slug)}</a></td>
+      <td><button type="button" class="btn-fila" aria-pressed="${v.tienda_id === seleccionada}">${esc(v.tienda)}</button><br><a class="small" href="/?v=${esc(v.slug)}" data-link>?v=${esc(v.slug)}</a></td>
       <td class="small">${esc(v.email)}</td>
-      <td class="num">${v.productos}</td><td class="num">${v.pedidos}</td><td class="num">${v.entregados}</td>
+      <td class="num">${v.pedidos}</td><td class="num">${v.entregados}</td>
       <td class="num">${dinero(v.ventas)}</td><td class="num">${dinero(v.ganancia_vendedor)}</td>
       <td class="num acento">${dinero(v.pago_semana)}</td><td class="small">${fecha(v.ultima_venta)}</td>
     </tr>`).join("");
-  return `<div class="card tabla-card"><div class="fila entre"><h3>Vendedores y tiendas</h3>
-    <span class="small muted">Tocá una fila para ver sus ventas</span></div>
+  return `<div class="card tabla-card"><div class="fila entre"><h3>Vendedores</h3>
+    <span class="small muted">Elegí un vendedor para ver sus ventas</span></div>
     <div class="tabla-scroll"><table class="tabla">
-      <thead><tr><th>Tienda</th><th>Vendedor</th><th>Productos</th><th>Pedidos</th><th>Entregados</th>
-        <th>Ventas</th><th>Su ganancia</th><th>Pago del lunes</th><th>Última venta</th></tr></thead>
+      <thead><tr><th scope="col">Vendedor</th><th scope="col">Correo</th><th scope="col">Pedidos</th><th scope="col">Entregados</th>
+        <th scope="col">Ventas</th><th scope="col">Su ganancia</th><th scope="col">Pago del lunes</th><th scope="col">Última venta</th></tr></thead>
       <tbody>${filas}</tbody></table></div></div>`;
 }
 
 export function tablaPedidos(pedidos, titulo, filtro) {
   const texto = filtro.texto.trim().toLowerCase();
   const visibles = pedidos.filter((p) => (!filtro.estado || p.estado === filtro.estado)
-    && (!texto || `${p.cliente} ${p.tienda} ${p.producto} ${p.guia || ""}`.toLowerCase().includes(texto)));
+    && (!texto || `${p.cliente} ${p.tienda} ${p.lineas.map((l) => l.producto).join(" ")} ${p.guia || ""}`.toLowerCase().includes(texto)));
   const filas = visibles.map((p) => {
     const [txt, clase] = ESTADOS[p.estado];
     return `<tr>
       <td class="small">${fechaHora(p.creado)}</td><td><strong class="small">${esc(p.tienda)}</strong></td>
-      <td class="small">${esc(p.producto)} × ${p.cantidad}</td><td class="small">${esc(p.cliente)}</td>
-      <td class="num">${dinero(p.total)}</td><td class="num">${dinero(p.ganancia)}</td>
+      <td class="small">${p.lineas.map((l) => `${esc(l.producto)} × ${l.cantidad}`).join("<br>")}</td><td class="small">${esc(p.cliente)}<br><a href="https://wa.me/${esc(whatsappInternacional(p.telefono))}" target="_blank" rel="noopener">${esc(p.telefono)}</a></td>
+      <td class="num">${dinero(p.total)}</td><td class="num">${dinero(p.lineas.reduce((suma, l) => suma + Number(l.ganancia), 0))}</td>
       <td class="small">${p.metodo_pago === "tarjeta" ? "💳 Tarjeta" : "💵 Efectivo"}</td>
       <td class="small">${p.guia ? `${EMPRESAS[p.empresa_envio] || ""} ${esc(p.guia)}` : "—"}</td>
-      <td><span class="estado ${clase}">${txt}</span></td></tr>`;
+      <td><span class="estado ${clase}">${txt}</span>${accionesDirecta(p)}</td></tr>`;
   }).join("");
   const opciones = Object.entries(ESTADOS).map(([k, [t]]) => `<option value="${k}" ${filtro.estado === k ? "selected" : ""}>${t}</option>`).join("");
   return `<div class="card tabla-card" id="registro"><div class="fila entre"><h3>${esc(titulo)}</h3>
       <div class="fila filtros">
-        <input type="search" id="f-texto" placeholder="Buscar cliente, tienda, guía" value="${esc(filtro.texto)}">
-        <select id="f-estado"><option value="">Todos los estados</option>${opciones}</select>
+        <input type="search" id="f-texto" aria-label="Buscar en ventas" placeholder="Buscar cliente, vendedor, guía" value="${esc(filtro.texto)}">
+        <select id="f-estado" aria-label="Filtrar por estado"><option value="">Todos los estados</option>${opciones}</select>
         <button class="btn btn-ghost btn-small" id="exportar">Exportar CSV</button>
       </div></div>
     <div class="tabla-scroll"><table class="tabla">
-      <thead><tr><th>Fecha</th><th>Tienda</th><th>Producto</th><th>Cliente</th><th>Total</th><th>Ganancia vendedor</th>
-        <th>Pago</th><th>Guía</th><th>Estado</th></tr></thead>
+      <thead><tr><th scope="col">Fecha</th><th scope="col">Vendedor</th><th scope="col">Producto</th><th scope="col">Cliente</th><th scope="col">Total</th><th scope="col">Ganancia vendedor</th>
+        <th scope="col">Pago</th><th scope="col">Guía</th><th scope="col">Estado</th></tr></thead>
       <tbody>${filas || `<tr><td colspan="9" class="small muted">Sin pedidos.</td></tr>`}</tbody></table></div></div>`;
 }
 
 export function csvPedidos(pedidos) {
   const celda = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const cabecera = ["fecha", "tienda", "producto", "cantidad", "cliente", "direccion", "total", "ganancia_vendedor", "pago", "empresa", "guia", "estado"];
-  const filas = pedidos.map((p) => [p.creado, p.tienda, p.producto, p.cantidad, p.cliente, p.direccion, p.total, p.ganancia,
+  const cabecera = ["compra", "fecha", "vendedor", "producto", "cantidad", "cliente", "telefono", "direccion", "total", "ganancia_vendedor", "pago", "empresa", "guia", "estado"];
+  const filas = pedidos.map((p) => [p.compra_id, p.creado, p.tienda, p.producto, p.cantidad, p.cliente, p.telefono, p.direccion, p.total, p.ganancia,
     p.metodo_pago, p.empresa_envio, p.guia, p.estado].map(celda).join(","));
   return [cabecera.join(","), ...filas].join("\n");
 }
