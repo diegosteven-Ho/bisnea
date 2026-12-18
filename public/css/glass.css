@@ -326,3 +326,76 @@ body:not(:has(#productos, .esqueleto)) .aurora { display: none; }
   .producto:hover .btn-pedir:not(.en-carrito) { background: #fff; }
 }
 @media (prefers-reduced-motion: reduce) { .producto .foto img { transition: none; } }
+
+/* Descripción en la ficha */
+.ficha-desc { max-width: 36ch; margin: .5rem auto 0; color: #57534e; font-size: .9rem; line-height: 1.45; text-wrap: pretty; }
+.ficha-hoja .ficha-desc { margin: 0; max-width: 46ch; }
+
+/* Botón para agregar al carrito: negro; al tocarlo se llena de verde con brillo, gira la perilla,
+   y se encoge a una píldora "Agregado ✓" con un anillo que se expande. */
+.btn-agregar {
+  --verde-a: #2f8f6b; --verde-b: #9be38f;
+  position: relative; display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; max-width: 380px; min-height: 56px; padding: 0 1.25rem;
+  overflow: visible; border: 0; border-radius: var(--redondo); background: var(--tinta); color: #fff; font: inherit; font-size: 1.02rem; font-weight: 600; cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .18); isolation: isolate;
+  transition: width .5s cubic-bezier(.3, 1.3, .5, 1), transform var(--rapido), box-shadow .4s, background-color .3s;
+}
+.btn-agregar svg { width: 20px; height: 20px; }
+.ba-icono { display: grid; transition: opacity .2s, transform .3s; }
+.ba-texto { position: relative; z-index: 1; white-space: nowrap; }
+.ba-relleno {
+  position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(90deg, var(--verde-a), var(--verde-b)); clip-path: inset(0 100% 0 0 round 999px); transition: clip-path .55s cubic-bezier(.65, 0, .35, 1);
+}
+.ba-perilla {
+  position: absolute; right: 5px; top: 5px; z-index: 1; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
+  background: #fff; color: #1f7a57; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); transform: scale(0); opacity: 0; transition: transform .35s cubic-bezier(.3, 1.4, .5, 1), opacity .2s;
+}
+.ba-perilla svg { width: 20px; height: 20px; opacity: 0; transform: scale(.4); transition: opacity .2s, transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+.ba-giro { position: absolute; inset: 11px; border-radius: 50%; border: 2.5px solid rgba(31, 122, 87, .2); border-top-color: #1f7a57; opacity: 0; }
+.ba-perilla::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .7); opacity: 0; }
+.btn-agregar:active { transform: scale(.97); }
+.btn-agregar:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }
+
+/* 1) Agregando: se llena de izquierda a derecha, brilla y la perilla gira */
+.btn-agregar.agregando { padding-right: 64px; box-shadow: 0 8px 26px rgba(83, 196, 130, .45); }
+.btn-agregar.agregando .ba-relleno, .btn-agregar.agregado .ba-relleno { clip-path: inset(0 0 0 0 round 999px); }
+.btn-agregar.agregando .ba-icono { opacity: 0; transform: translateX(-8px); }
+.btn-agregar.agregando .ba-texto::after { content: ""; animation: puntos 1s steps(4) infinite; }
+.btn-agregar.agregando .ba-perilla, .btn-agregar.agregado .ba-perilla { transform: scale(1); opacity: 1; }
+.btn-agregar.agregando .ba-giro { opacity: 1; animation: gira .7s linear infinite; }
+@keyframes puntos { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+
+/* 2) Agregado: se encoge a una píldora con la palomita y un anillo que se expande */
+.btn-agregar.agregado { width: 200px; padding: 0 64px 0 1.25rem; justify-content: flex-start; box-shadow: 0 8px 22px rgba(83, 196, 130, .35); }
+.btn-agregar.agregado .ba-icono { display: none; }
+.btn-agregar.agregado .ba-perilla svg { opacity: 1; transform: scale(1); }
+.btn-agregar.agregado .ba-perilla::after { animation: anillo .7s ease-out .1s; }
+@keyframes anillo { from { opacity: 1; transform: scale(.9); } to { opacity: 0; transform: scale(1.9); } }
+@media (hover: hover) { .btn-agregar:not(.agregando):not(.agregado):hover { background: #000; } }
+@media (prefers-reduced-motion: reduce) {
+  .btn-agregar, .ba-relleno, .ba-perilla, .ba-perilla svg { transition: none; }
+  .btn-agregar.agregando .ba-giro, .btn-agregar.agregado .ba-perilla::after, .btn-agregar.agregando .ba-texto::after { animation: none; }
+}
+/* Sin borde negro al final del llenado: el fondo pasa a verde justo cuando el relleno termina */
+.btn-agregar.agregando, .btn-agregar.agregado { background-color: var(--verde-b); }
+.btn-agregar.agregando { transition-delay: 0s, 0s, 0s, .45s; }
+
+/* Ficha única para todos los productos: título más compacto y muestras de color a la derecha */
+.ficha-titulo { padding: .35rem 1.25rem 0; }
+.ficha-titulo h2 { font-size: clamp(1.3rem, 6vw, 1.6rem); line-height: 1.15; }
+.ficha-titulo p { margin-top: .2rem; font-size: .92rem; }
+.ficha-titulo .ficha-color { color: var(--gris); }
+.con-colores .escenario { --luz-a: color-mix(in srgb, var(--tono, #ddd3ff) 55%, #fff); }
+.con-colores .ficha-foto { width: 68%; }
+.con-colores .muestras { right: .75rem; top: 50%; max-height: calc(100% - 1rem); }
+
+/* Botón de agregar: más bajo y angosto */
+.btn-agregar { max-width: 280px; min-height: 48px; font-size: .95rem; box-shadow: 0 4px 14px rgba(0, 0, 0, .16); }
+.btn-agregar svg { width: 18px; height: 18px; }
+.ba-perilla { right: 4px; top: 4px; width: 40px; height: 40px; }
+.ba-perilla svg { width: 18px; height: 18px; }
+.ba-giro { inset: 9px; border-width: 2px; }
+.btn-agregar.agregando { padding-right: 54px; }
+.btn-agregar.agregado { width: 172px; padding: 0 54px 0 1.1rem; }
+@media (min-width: 641px) { .con-colores .muestras { right: 1.25rem; } }
