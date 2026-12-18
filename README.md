@@ -1,8 +1,10 @@
 # Bisnea
 
-**Vende sin gastar en inventario.**
+**Un solo catálogo, muchos vendedores.**
 
-Abrí tu tienda en un minuto y vendé por WhatsApp productos de catálogos compartidos, sin inventario. La entrega y el cobro contra entrega los hace el aliado logístico.
+El cliente entra, ve el catálogo, pide y paga al recibir. Cada vendedor comparte el mismo catálogo con su link
+(`bisnea.loan/?v=codigo`): el pedido queda a su nombre y gana una comisión fija por producto. Sin código, la venta
+es directa de Bisnea y la atiende el administrador.
 
 Construido en el Supabase Builder Day · San Salvador (10 dic 2026).
 

@@ -2,23 +2,34 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Bisnea · Vende sin gastar en inventario</title>
-  <meta name="description" content="Vende sin gastar en inventario: abrí tu tienda en un minuto y vendé por WhatsApp productos de catálogos compartidos, sin inventario. La entrega y el cobro contra entrega los hace el aliado logístico.">
-  <meta property="og:title" content="Bisnea · Vende sin gastar en inventario">
-  <meta property="og:description" content="Tu tienda por WhatsApp en un minuto. Sin inventario, cobro contra entrega.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Bisnea · Catálogo</title>
+  <meta name="description" content="Zapatos, gorras, activewear y hogar. Pedí en línea y pagá al recibir en El Salvador.">
+  <meta property="og:title" content="Bisnea · Catálogo">
+  <meta property="og:description" content="Zapatos, gorras, activewear y hogar. Pagás al recibir.">
   <meta property="og:image" content="/img/logo.jpg">
-  <meta name="theme-color" content="#f5f5f7">
+  <meta name="theme-color" content="#fafaf9">
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/favicon.png">
   <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/ficha.css">
+  <link rel="stylesheet" href="/css/glass.css">
 </head>
 <body>
+  <div class="aurora" aria-hidden="true"></div>
   <header class="topbar">
-    <a href="/" class="brand" data-link><img src="/favicon.png" alt="" width="32" height="32"> Bisnea</a>
-    <nav><a href="/panel" class="btn btn-small" data-link>Mi tienda</a></nav>
+    <div class="titulo-pagina">
+      <a href="/" class="brand" data-link><i class="orbe" aria-hidden="true"></i>Bisnea</a>
+      <p class="subtitulo" id="franja"></p>
+    </div>
+    <div class="acciones"><div id="lupa-slot"></div><div id="carrito-slot"></div></div>
+    <div class="busqueda-slot" id="busqueda-slot"></div>
   </header>
-  <main id="app" aria-live="polite"></main>
+  <main id="app"></main>
+  <footer class="pie">
+    <a href="/" class="brand" data-link><img src="/favicon.png" alt="" width="28" height="28"> Bisnea</a>
+    <span>Pagás al recibir en todo El Salvador</span>
+  </footer>
   <div id="toast" role="status"></div>
   <script type="module" src="/js/app.js"></script>
 </body>
