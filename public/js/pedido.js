@@ -1,168 +1,118 @@
 import { supabase } from "./supabase.js";
-import { celebrar } from "./animaciones.js";
-import { esc, dinero, toast, mensajeError, fotoProducto, soloDigitos } from "./ui.js";
+import { vaciar, total } from "./carrito.js";
+import { esc, dinero, mensajeError, soloDigitos } from "./ui.js";
+import { cabecera } from "./carrito-vistas.js";
 
-const MAX_CANTIDAD = 20;
+// Datos de entrega y pago de la compra. `vendedor` es null cuando la venta es directa de Bisnea.
 
-async function cargarTienda(slug) {
-  const { data: tienda, error } = await supabase
-    .from("tiendas").select("id, nombre, slug, whatsapp").eq("slug", slug).maybeSingle();
-  if (error) throw error;
-  if (!tienda) return null;
+const textoMetodo = (metodo) => (metodo === "tarjeta" ? "tarjeta" : "efectivo");
+const renglon = (l) => `${l.cantidad} x ${l.nombre} (${dinero(l.subtotal)})`;
 
-  const { data: items, error: errItems } = await supabase
-    .from("tienda_productos")
-    .select("margen, productos(id, nombre, categoria, precio_base, imagen_url, emoji, catalogos(nombre))")
-    .eq("tienda_id", tienda.id);
-  if (errItems) throw errItems;
-
-  const productos = (items || [])
-    .filter((i) => i.productos)
-    .map((i) => ({ ...i.productos, precio: Number(i.productos.precio_base) + Number(i.margen) }));
-  return { ...tienda, productos };
-}
-
-function tarjeta(p) {
-  return `
-    <article class="card producto">
-      <div class="foto">${fotoProducto(p)}</div>
-      <div class="info">
-        <span class="chip">${esc(p.catalogos?.nombre || p.categoria)}</span>
-        <h3>${esc(p.nombre)}</h3>
-        <span class="precio">${dinero(p.precio)}</span>
-        <button class="btn btn-naranja btn-small" data-pedir="${esc(p.id)}">Pedir</button>
-      </div>
-    </article>`;
-}
-
-function mensajeWhatsApp(tienda, resultado, form) {
+function mensajeWhatsApp(vendedor, resultado, form) {
   return [
-    `¡Hola ${tienda.nombre}! Hice un pedido en Bisnea 🧢`,
+    `¡Hola ${vendedor.nombre}! Hice un pedido en Bisnea.`,
     `Pedido: ${resultado.id.slice(0, 8)}`,
-    `Producto: ${resultado.producto} x${form.cantidad}`,
-    `Total a pagar al recibir: ${dinero(resultado.total)} (${form.metodo === "tarjeta" ? "tarjeta" : "efectivo"})`,
+    "Productos:",
+    ...resultado.productos.map((p) => `- ${renglon(p)}`),
+    `Total a pagar al recibir: ${dinero(resultado.total)} (${textoMetodo(form.metodo)})`,
     `Nombre: ${form.nombre}`,
     `Dirección: ${form.direccion}`,
   ].join("\n");
 }
 
-function abrirPedido(tienda, producto) {
-  const modal = document.createElement("div");
-  modal.className = "modal";
-  modal.innerHTML = `
-    <div class="card" role="dialog" aria-modal="true" aria-labelledby="titulo-pedido">
-      <h2 id="titulo-pedido">${esc(producto.nombre)}</h2>
-      <p class="precio">${dinero(producto.precio)}</p>
-      <form id="form-pedido">
-        <label>Tu nombre <input name="nombre" required minlength="2" maxlength="80" autocomplete="name"></label>
-        <label>Tu WhatsApp <input name="telefono" required inputmode="tel" placeholder="7777 7777" autocomplete="tel"></label>
-        <label>Dirección de entrega <textarea name="direccion" required minlength="5" maxlength="300" rows="2"></textarea></label>
-        <label>Cantidad <input name="cantidad" type="number" min="1" max="${MAX_CANTIDAD}" value="1" required></label>
-        <fieldset class="pagos">
-          <legend class="small">¿Cómo vas a pagar al recibir?</legend>
-          <label class="pago-op elegida"><input type="radio" name="metodo" value="efectivo" checked> <strong>💵 Efectivo</strong></label>
-          <label class="pago-op"><input type="radio" name="metodo" value="tarjeta"> <strong>💳 Tarjeta</strong></label>
-        </fieldset>
-        <p class="small muted">Te confirmamos por WhatsApp antes de despachar.</p>
-        <div class="fila entre">
-          <button type="button" class="btn btn-ghost" data-cerrar>Cancelar</button>
-          <button class="btn btn-naranja" type="submit">Hacer pedido</button>
-        </div>
-      </form>
+function confirmacion(vendedor, resultado, form) {
+  const cierre = vendedor
+    ? `<p class="muted">Confirmalo por WhatsApp con ${esc(vendedor.nombre)} para que lo despachemos.</p>
+      <div class="fila">
+        <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/${esc(vendedor.whatsapp)}?text=${encodeURIComponent(mensajeWhatsApp(vendedor, resultado, form))}">Confirmar por WhatsApp</a>
+        <button type="button" class="btn btn-ghost" data-cerrar>Seguir viendo</button>
+      </div>`
+    : `<p class="muted">Te escribimos al ${esc(form.telefono)} para confirmarlo antes de despachar.</p>
+      <button type="button" class="btn" data-cerrar>Seguir viendo</button>`;
+  return `
+    ${cabecera("Pedido recibido")}
+    <div class="confirmacion">
+      <ul class="resumen-compra">${resultado.productos.map((p) => `<li><span>${esc(p.cantidad)} × ${esc(p.nombre)}</span><span class="num">${dinero(p.subtotal)}</span></li>`).join("")}</ul>
+      <p class="total-fila">Total contra entrega <strong class="num">${dinero(resultado.total)}</strong></p>
+      ${cierre}
     </div>`;
-  document.body.appendChild(modal);
-  const cerrar = () => modal.remove();
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal || e.target.closest("[data-cerrar]")) cerrar();
-  });
-  modal.querySelector("input").focus();
-  modal.querySelectorAll('input[name="metodo"]').forEach((r) => r.addEventListener("change", () =>
-    modal.querySelectorAll(".pago-op").forEach((l) => l.classList.toggle("elegida", l.contains(modal.querySelector('input[name="metodo"]:checked'))))));
+}
 
-  modal.querySelector("form").addEventListener("submit", async (e) => {
+const formulario = () => `
+  <form id="form-pedido">
+    <label>Tu nombre <input name="nombre" required minlength="2" maxlength="80" autocomplete="name" enterkeyhint="next"></label>
+    <label>Tu WhatsApp <input name="telefono" type="tel" required inputmode="tel" placeholder="7777 7777" autocomplete="tel-national" enterkeyhint="next" aria-describedby="error-telefono">
+      <span class="error-campo" id="error-telefono" role="alert"></span></label>
+    <label>Dirección de entrega <textarea name="direccion" required minlength="5" maxlength="300" rows="3" autocomplete="street-address"></textarea></label>
+    <fieldset class="pagos">
+      <legend>¿Cómo vas a pagar al recibir?</legend>
+      <label class="pago-op elegida"><input type="radio" name="metodo" value="efectivo" checked> <strong>Efectivo</strong></label>
+      <label class="pago-op"><input type="radio" name="metodo" value="tarjeta"> <strong>Tarjeta</strong></label>
+    </fieldset>
+    <p class="small muted">Te confirmamos por WhatsApp antes de despachar.</p>
+  </form>`;
+
+/** Pinta el paso de datos dentro de `contenedor`. `alConfirmar` avisa que ya no se debe repintar el carrito. */
+export function renderPedido(contenedor, { lineas, vendedor, alVolver, alConfirmar }) {
+  const suma = total(lineas);
+  contenedor.innerHTML = `
+    ${cabecera("Tus datos", { volver: true })}
+    <div class="panel-cuerpo">
+      <ul class="resumen-compra">${lineas.map((l) => `<li><span>${l.cantidad} × ${esc(l.producto.nombre)}</span><span class="num">${dinero(l.subtotal)}</span></li>`).join("")}</ul>
+      <p class="total-fila">Total al recibir <strong class="num">${dinero(suma)}</strong></p>
+      ${formulario()}
+    </div>
+    <div class="panel-pie"><p class="error-campo" id="error-pedido" role="alert"></p><button type="submit" form="form-pedido" class="btn btn-grande" id="enviar-pedido">Hacer pedido · ${dinero(suma)}</button></div>`;
+  contenedor.querySelector("#titulo-carrito").focus();
+  contenedor.querySelector("[data-volver]").addEventListener("click", alVolver);
+
+  const form = contenedor.querySelector("form");
+  form.querySelectorAll('input[name="metodo"]').forEach((r) => r.addEventListener("change", () =>
+    form.querySelectorAll(".pago-op").forEach((l) => l.classList.toggle("elegida", l.contains(form.querySelector('input[name="metodo"]:checked'))))));
+
+  const errorTelefono = form.querySelector("#error-telefono");
+  const errorPedido = contenedor.querySelector("#error-pedido");
+  const marcarTelefono = (mensaje) => {
+    errorTelefono.textContent = mensaje;
+    form.telefono.setAttribute("aria-invalid", String(Boolean(mensaje)));
+  };
+  form.telefono.addEventListener("input", () => marcarTelefono(""));
+
+  let enviando = false;
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const datos = Object.fromEntries(new FormData(e.target));
-    const form = {
+    if (enviando) return;
+    const datos = Object.fromEntries(new FormData(form));
+    const entrega = {
       nombre: datos.nombre.trim(),
       telefono: soloDigitos(datos.telefono),
       direccion: datos.direccion.trim(),
-      cantidad: Math.min(MAX_CANTIDAD, Math.max(1, parseInt(datos.cantidad, 10) || 1)),
-      metodo: datos.metodo === "tarjeta" ? "tarjeta" : "efectivo",
+      metodo: textoMetodo(datos.metodo),
     };
-    if (form.telefono.length < 8) return toast("Escribí un WhatsApp válido (8 dígitos).", "error");
+    errorPedido.textContent = "";
+    if (entrega.telefono.length < 8) {
+      marcarTelefono("Escribí un WhatsApp de 8 dígitos, por ejemplo 7777 7777.");
+      return form.telefono.focus();
+    }
 
-    const boton = e.target.querySelector("[type=submit]");
+    enviando = true;
+    const boton = contenedor.querySelector("#enviar-pedido");
     boton.disabled = true;
-    const { data, error } = await supabase.rpc("crear_pedido", {
-      p_slug: tienda.slug, p_producto: producto.id, p_cantidad: form.cantidad,
-      p_nombre: form.nombre, p_telefono: form.telefono, p_direccion: form.direccion, p_metodo: form.metodo,
+    const { data, error } = await supabase.rpc("crear_compra", {
+      p_items: lineas.map((l) => ({ producto: l.producto.id, cantidad: l.cantidad })),
+      p_nombre: entrega.nombre, p_telefono: entrega.telefono, p_direccion: entrega.direccion, p_metodo: entrega.metodo,
+      p_vendedor: vendedor?.slug ?? null,
     });
-    boton.disabled = false;
-    if (error) return toast(mensajeError(error), "error");
-
-    celebrar(boton);
-    const texto = encodeURIComponent(mensajeWhatsApp(tienda, data, form));
-    modal.querySelector(".card").innerHTML = `
-      <h2>¡Pedido recibido! 🎉</h2>
-      <p>Total contra entrega: <strong>${dinero(data.total)}</strong></p>
-      <p class="muted">Confirmalo por WhatsApp para que lo despachemos.</p>
-      <div class="fila">
-        <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/${esc(tienda.whatsapp)}?text=${texto}">Confirmar por WhatsApp</a>
-        <button class="btn btn-ghost" data-cerrar>Seguir viendo</button>
-      </div>`;
+    enviando = false;
+    if (error) {
+      // El carrito y lo escrito se conservan para reintentar.
+      boton.disabled = false;
+      errorPedido.textContent = mensajeError(error);
+      return;
+    }
+    alConfirmar();
+    vaciar();
+    contenedor.innerHTML = confirmacion(vendedor, data, entrega);
+    contenedor.querySelector("#titulo-carrito").focus();
   });
-}
-
-// Presence de Realtime: cuántas personas están viendo la tienda ahora.
-function contarVisitantes(slug, onCambio) {
-  const canal = supabase.channel(`tienda:${slug}`, { config: { presence: { key: crypto.randomUUID() } } });
-  canal
-    .on("presence", { event: "sync" }, () => onCambio(Object.keys(canal.presenceState()).length))
-    .subscribe(async (estado) => {
-      if (estado === "SUBSCRIBED") await canal.track({ desde: new Date().toISOString() });
-    });
-  return () => supabase.removeChannel(canal);
-}
-
-export async function renderTienda(app, slug) {
-  app.innerHTML = `<p class="vacio">Cargando tienda…</p>`;
-  let tienda;
-  try {
-    tienda = await cargarTienda(slug);
-  } catch (error) {
-    app.innerHTML = `<p class="vacio">No pudimos cargar la tienda. ${esc(mensajeError(error))}</p>`;
-    return null;
-  }
-  if (!tienda) {
-    app.innerHTML = `<div class="vacio"><h2>Esta tienda no existe</h2><a class="btn" href="/panel" data-link>Abrí la tuya</a></div>`;
-    return null;
-  }
-  document.title = `${tienda.nombre} · Bisnea`;
-
-  app.innerHTML = `
-    <section class="tienda-head">
-      <h1>${esc(tienda.nombre)}</h1>
-      <p>Pagás al recibir · Entrega con Xpress · <span class="viendo" id="viendo">1 viendo ahora</span></p>
-    </section>
-    ${tienda.productos.length
-      ? `<section class="grid">${tienda.productos.map(tarjeta).join("")}</section>`
-      : `<p class="vacio">Esta tienda todavía no tiene productos.</p>`}
-    <p class="small muted" style="text-align:center;margin-top:2rem">Tienda creada con <a href="/" data-link>Bisnea</a> · vendé sin inventario</p>`;
-
-  const alPedir = (e) => {
-    const boton = e.target.closest("[data-pedir]");
-    if (!boton) return;
-    const producto = tienda.productos.find((p) => p.id === boton.dataset.pedir);
-    if (producto) abrirPedido(tienda, producto);
-  };
-  app.addEventListener("click", alPedir);
-
-  const quitarPresencia = contarVisitantes(slug, (n) => {
-    const el = document.getElementById("viendo");
-    if (el) el.textContent = `${n} ${n === 1 ? "persona viendo" : "personas viendo"} ahora`;
-  });
-  return () => {
-    app.removeEventListener("click", alPedir);
-    quitarPresencia();
-  };
 }
