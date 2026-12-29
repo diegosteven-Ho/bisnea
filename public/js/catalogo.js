@@ -5,9 +5,9 @@ import { leerCarrito, contarUnidades, detallar } from "./carrito.js";
 import { variantesDe, agruparModelos } from "./variantes.js";
 import { esc, mensajeError } from "./ui.js";
 import { agruparCategorias, filtrarProductos, ordenarProductos } from "./catalogo-filtros.js";
-import { afiche, categorias } from "./portada.js";
+import { categorias } from "./categorias.js";
 import { montarMenu } from "./menu.js";
-import { desplegar, cambiarAfiche } from "./transiciones.js";
+import { desplegar } from "./transiciones.js";
 import { salir } from "./acceso.js";
 import { menuCatalogo, botonLupa, marcaCarrito, buscador, botonCarrito, cabeceraResultados, tarjeta, cambiarColor, sinResultados, esqueleto } from "./catalogo-vistas.js";
 
@@ -88,7 +88,6 @@ export async function renderCatalogo(app, { vendedor, esAdmin }) {
 
   app.innerHTML = `
     <h1 class="solo-lectores">Catálogo de Bisnea</h1>
-    <div id="afiche">${afiche(productos, estado.grupo)}</div>
     <div id="categorias">${categorias(lista, productos, estado.grupo)}</div>
     <div class="resultados" id="resultados"></div>
     <p class="solo-lectores" role="status" id="anuncio"></p>
@@ -117,8 +116,6 @@ export async function renderCatalogo(app, { vendedor, esAdmin }) {
     app.querySelector("#productos").innerHTML = visibles.length
       ? visibles.map(({ producto, modelo }) => tarjeta(producto, modelo, unidadesDe(producto, modelo))).join("")
       : sinResultados(estado);
-    // Al buscar, los resultados van primero.
-    app.querySelector("#afiche").hidden = Boolean(estado.busqueda.trim());
     botonBorrar.hidden = !estado.busqueda;
   };
   const cambiar = (cambios) => {
@@ -127,7 +124,6 @@ export async function renderCatalogo(app, { vendedor, esAdmin }) {
     pintar();
     marcarCategoria();
     if (estado.grupo !== grupoAnterior) {
-      cambiarAfiche(app.querySelector("#afiche"), afiche(productos, estado.grupo));
       desplegar(app.querySelectorAll("#productos .producto"));
     }
     anunciar(modelosVisibles().length);

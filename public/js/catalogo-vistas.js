@@ -1,7 +1,7 @@
 import { ICONO_BUSCANDO } from "./indicadores.js";
 import { esc, dinero, fotoProducto, precioPublico } from "./ui.js";
 import { aparecer } from "./transiciones.js";
-import { esqueletoPortada } from "./portada.js";
+import { esqueletoCategorias } from "./categorias.js";
 import { ORDENES } from "./catalogo-filtros.js";
 import { ICONO_BUSCAR, ICONO_CERRAR, ICONO_CHECK } from "./iconos.js";
 
@@ -96,6 +96,6 @@ export function sinResultados({ busqueda }) {
 
 export const esqueleto = () => `
   <p class="solo-lectores" role="status">Cargando catálogo</p>
-${esqueletoPortada(4)}
+${esqueletoCategorias(4)}
   <section class="grid" aria-hidden="true">${Array.from({ length: 8 }, () => `
     <div class="producto esqueleto"><div class="foto"></div><div class="linea"></div><div class="linea corta"></div></div>`).join("")}</section>`;

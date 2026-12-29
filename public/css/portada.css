@@ -1,34 +1,7 @@
-/* Portada del catálogo: afiche, categorías con foto y tarjetas de producto. Se carga después de glass.css. */
-
-/* Afiche: un solo color plano, la palabra gigante detrás del producto */
-.afiche {
-  container-type: inline-size; position: relative; display: block; width: 100%; height: clamp(240px, 64vw, 400px); padding: 0; overflow: hidden;
-  border: 0; border-radius: 28px; background: var(--accion); color: #fff; font: inherit; text-align: left; cursor: pointer;
-}
-.afiche:focus-visible { outline: 2px solid var(--accion); outline-offset: 3px; }
-.afiche-esqueleto { background: var(--piedra); cursor: default; }
-.afiche-palabra {
-  position: absolute; inset: 0 0 auto; padding-top: .12em; text-align: center; text-transform: uppercase; white-space: nowrap;
-  font-size: min(calc(136cqw / var(--letras)), 17rem); font-weight: 850; line-height: .95; letter-spacing: -.055em;
-}
-.afiche-foto { position: absolute; inset: 15% 0 23%; display: grid; place-items: center; }
-.afiche-foto img { display: block; width: min(76%, 560px); height: 100%; min-height: 0; object-fit: contain; filter: drop-shadow(0 18px 14px rgba(24, 10, 80, .38)); }
-.afiche-pie { position: absolute; inset: auto 0 0; display: flex; align-items: flex-end; justify-content: space-between; gap: .75rem; padding: 1rem 1.1rem; }
-.afiche-pie > span:first-child { display: grid; min-width: 0; }
-.afiche-pie small { font-size: .78rem; opacity: .85; }
-.afiche-pie strong { overflow: hidden; font-size: .98rem; font-weight: 600; letter-spacing: -.015em; text-overflow: ellipsis; white-space: nowrap; }
-.afiche-ver { flex: none; padding: .55rem .95rem; border-radius: 99px; background: #fff; color: var(--accion-texto); font-size: .88rem; font-weight: 650; font-variant-numeric: tabular-nums; }
-
-/* Al bajar, la palabra se queda un poco atrás del producto */
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .afiche-palabra { animation: se-queda linear both; animation-timeline: scroll(); animation-range: 0 420px; }
-    @keyframes se-queda { to { translate: 0 46px; } }
-  }
-}
+/* Portada del catálogo: categorías con foto y tarjetas de producto. Se carga después de glass.css. */
 
 /* Categorías */
-.secciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: .6rem; margin-top: .75rem; }
+.secciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: .6rem; margin-top: .25rem; }
 .seccion { display: grid; gap: .4rem; min-width: 0; padding: 0; border: 0; background: none; color: var(--gris); font: inherit; font-size: .8rem; line-height: 1.2; text-align: center; cursor: pointer; }
 .seccion-foto { display: grid; place-items: center; height: 72px; padding: .55rem; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1px var(--piedra-linea); transition: box-shadow var(--rapido); }
 .seccion-foto img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .16)); }
@@ -64,9 +37,6 @@ span.seccion .seccion-foto { background: var(--piedra); }
 }
 @media (min-width: 641px) {
   .grid { gap: 1rem; }
-  .afiche { height: clamp(300px, 34vw, 430px); border-radius: 36px; }
-  .afiche-pie { padding: 1.5rem 1.75rem; }
-  .afiche-pie strong { font-size: 1.2rem; }
   .secciones { gap: 1rem; margin-top: 1rem; }
   .seccion { display: flex; align-items: center; gap: 1rem; padding: .5rem; border-radius: 22px; box-shadow: inset 0 0 0 1px var(--piedra-linea); font-size: 1rem; text-align: left; }
   .seccion .seccion-foto { flex: none; width: 92px; height: 76px; box-shadow: none; }

@@ -102,13 +102,3 @@ export function aparecer(foto) {
   if (foto.complete) entrar();
   else foto.addEventListener("load", entrar, { once: true });
 }
-
-/** Cambia el afiche de la portada: la palabra sube y el producto entra desde la derecha. */
-export function cambiarAfiche(contenedor, html) {
-  contenedor.innerHTML = html;
-  if (SIN_MOVIMIENTO) return;
-  contenedor.querySelector(".afiche-palabra")?.animate([{ transform: "translateY(35%)", opacity: 0 }, { transform: "none", opacity: 1 }],
-    { duration: 420, easing: CURVA });
-  contenedor.querySelector(".afiche-foto")?.animate([{ transform: "translateX(45%)", opacity: 0 }, { transform: "none", opacity: 1 }],
-    { duration: 620, easing: REBOTE });
-}
