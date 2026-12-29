@@ -2,14 +2,13 @@ import { precioPublico } from "./ui.js";
 
 // Búsqueda, categorías y orden del catálogo. Son funciones puras: nunca modifican el arreglo recibido.
 
-export const TODOS = "Todos";
 export const ORDENES = [
   { clave: "relevancia", texto: "Relevancia" },
   { clave: "menor", texto: "Menor precio" },
   { clave: "mayor", texto: "Mayor precio" },
 ];
 // Zapatos y Gorras van juntos; cualquier categoría nueva queda al final.
-const ORDEN_CATEGORIAS = ["Zapatos", "Gorras", "Activewear", "Hogar"];
+const ORDEN_CATEGORIAS = ["Zapatos", "Gorras", "Ropa deportiva", "Hogar"];
 
 export const normalizar = (texto) =>
   String(texto ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
@@ -19,21 +18,20 @@ const posicion = (grupo) => {
   return i === -1 ? ORDEN_CATEGORIAS.length : i;
 };
 
-/** Categorías con su cantidad, empezando por "Todos". */
+/** Categorías con su cantidad, en el orden de la tienda. */
 export function agruparCategorias(productos) {
   const nombres = [...new Set(productos.map((p) => p.grupo))].sort((a, b) => posicion(a) - posicion(b) || a.localeCompare(b));
-  const categorias = nombres.map((grupo) => {
+  return nombres.map((grupo) => {
     const lista = productos.filter((p) => p.grupo === grupo);
     return { grupo, cantidad: lista.length };
   });
-  return [{ grupo: TODOS, cantidad: productos.length }, ...categorias];
 }
 
-/** Productos de la categoría cuyo nombre contiene todas las palabras buscadas (sin tildes ni mayúsculas). */
-export function filtrarProductos(productos, { grupo = TODOS, busqueda = "" } = {}) {
+/** Productos de la categoría. Al buscar se revisa todo el catálogo: nombres con todas las palabras, sin tildes ni mayúsculas. */
+export function filtrarProductos(productos, { grupo, busqueda = "" }) {
   const palabras = normalizar(busqueda).split(/\s+/).filter(Boolean);
+  if (!palabras.length) return productos.filter((p) => p.grupo === grupo);
   return productos.filter((p) => {
-    if (grupo !== TODOS && p.grupo !== grupo) return false;
     const nombre = normalizar(p.nombre);
     return palabras.every((palabra) => nombre.includes(palabra));
   });

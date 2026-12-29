@@ -1,34 +1,65 @@
-import QRCode from "https://esm.sh/qrcode@1.5.4";
-import { esc, toast } from "./ui.js";
-import { linkVendedor } from "./vendedor.js";
+import { cargarProductos } from "./catalogo.js";
+import { agruparCategorias } from "./catalogo-filtros.js";
+import { crearCatalogoPdf, descargarArchivo, sePuedeCompartir } from "./catalogo-pdf.js";
+import { esc, toast, mensajeError } from "./ui.js";
+
+// Catálogos en PDF, uno por categoría, con el nombre y WhatsApp del vendedor.
+
+const fila = ({ grupo, cantidad }) => `
+  <li class="pdf-fila">
+    <span><strong>${esc(grupo)}</strong><span class="small muted">${cantidad} productos</span></span>
+    <span class="fila">
+      <button type="button" class="btn btn-ghost btn-small" data-compartir="${esc(grupo)}" hidden>Compartir</button>
+      <button type="button" class="btn btn-small" data-pdf="${esc(grupo)}">Descargar PDF</button>
+    </span>
+  </li>`;
 
 export async function renderCompartir(vista, tienda) {
-  const link = linkVendedor(tienda.slug);
-  const texto = encodeURIComponent(`¡Mirá el catálogo! Pagás al recibir. ${link}`);
-  const qr = await QRCode.toDataURL(link, { width: 320, margin: 1, color: { dark: "#16161A", light: "#FFFFFF" } });
-
+  vista.innerHTML = `<p class="vacio">Cargando catálogos…</p>`;
+  let productos;
+  try {
+    productos = await cargarProductos();
+  } catch (error) {
+    vista.innerHTML = `<p class="vacio">${esc(mensajeError(error))}</p>`;
+    return null;
+  }
+  const archivos = new Map();
   vista.innerHTML = `
-    <section class="card fila" style="gap:1.5rem;align-items:flex-start">
-      <img class="qr" src="${qr}" alt="Código QR de tu link">
-      <div style="flex:1;min-width:220px;display:grid;gap:.75rem">
-        <h2>Compartí el catálogo</h2>
-        <p class="muted">Todo lo que pidan desde tu link o tu QR queda a tu nombre y suma tu comisión.</p>
-        <input readonly value="${esc(link)}" aria-label="Tu link de vendedor">
-        <div class="fila">
-          <button class="btn btn-small" id="copiar">Copiar link</button>
-          <a class="btn btn-wa btn-small" target="_blank" rel="noopener" href="https://wa.me/?text=${texto}">Compartir en WhatsApp</a>
-          <a class="btn btn-ghost btn-small" href="/?v=${esc(tienda.slug)}" data-link>Ver catálogo</a>
-        </div>
-      </div>
+    <section class="billetera">
+      <h1 class="titulo-pantalla">Catálogos en PDF</h1>
+      <p class="muted">Mandáselos a tus clientes. Llevan tu nombre y tu WhatsApp, y no muestran cuánto ganás.</p>
+      <ul class="pdf-lista">${agruparCategorias(productos).map(fila).join("")}</ul>
     </section>`;
 
-  vista.querySelector("#copiar").addEventListener("click", async () => {
+  const descargar = async (boton) => {
+    const grupo = boton.dataset.pdf;
+    boton.disabled = true;
+    boton.textContent = "Creando…";
     try {
-      await navigator.clipboard.writeText(link);
-      toast("Link copiado");
-    } catch {
-      toast("No se pudo copiar, copialo a mano.", "error");
+      const archivo = archivos.get(grupo)
+        ?? await crearCatalogoPdf({ titulo: grupo, productos: productos.filter((p) => p.grupo === grupo), vendedor: tienda });
+      archivos.set(grupo, archivo);
+      descargarArchivo(archivo);
+      boton.previousElementSibling.hidden = !sePuedeCompartir(archivo);
+    } catch (error) {
+      console.error(error);
+      toast("No se pudo crear el PDF. Probá de nuevo.", "error");
     }
+    boton.disabled = false;
+    boton.textContent = "Descargar PDF";
+  };
+  const compartir = async (grupo) => {
+    try {
+      await navigator.share({ files: [archivos.get(grupo)], title: `Catálogo ${grupo}` });
+    } catch (error) {
+      if (error.name !== "AbortError") toast("No se pudo compartir. Descargalo y mandalo por WhatsApp.", "error");
+    }
+  };
+  vista.querySelector(".pdf-lista").addEventListener("click", (e) => {
+    const pdf = e.target.closest("[data-pdf]");
+    if (pdf) return descargar(pdf);
+    const boton = e.target.closest("[data-compartir]");
+    if (boton) compartir(boton.dataset.compartir);
   });
   return null;
 }

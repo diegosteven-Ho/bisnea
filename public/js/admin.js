@@ -1,5 +1,7 @@
 import { supabase } from "./supabase.js";
 import { esc, toast, mensajeError } from "./ui.js";
+import { renderGestion } from "./admin-gestion.js";
+import { salir } from "./acceso.js";
 import { agruparCompras } from "./compras.js";
 import { kpis, graficaDiaria, graficaCatalogos, tablaVendedores, tablaPedidos, csvPedidos } from "./admin-vistas.js";
 
@@ -91,12 +93,19 @@ export async function renderAdmin(app) {
   app.innerHTML = `<div class="panel admin">
     <div class="fila entre panel-head"><div><h1>Administración</h1>
       <span class="small muted">Bisnea · vendedores y ventas en tiempo real</span></div>
-      <button class="btn btn-ghost btn-small" id="refrescar">Actualizar</button></div>
+      <div class="fila"><a class="btn btn-ghost btn-small" href="/" data-link>Catálogo</a>
+        <button type="button" class="btn btn-ghost btn-small" id="refrescar">Actualizar</button>
+        <button type="button" class="btn btn-ghost btn-small" id="salir">Salir</button></div></div>
     <div id="kpis">${kpis(datos.vendedores, datos.directas)}</div>
     <div class="graficas">${graficaDiaria(datos.dias)}${graficaCatalogos(datos.catalogos)}</div>
+    <div class="gestion" id="gestion"></div>
     <div id="vendedores">${tablaVendedores(datos.vendedores, null)}</div>
     <div id="pedidos">${tablaPedidos(agruparCompras(pedidosVisibles(), LIMITE_REGISTRO), tituloRegistro(), ui.filtro)}</div>
   </div>`;
+
+  app.querySelector("#salir").addEventListener("click", salir);
+  const gestion = app.querySelector("#gestion");
+  renderGestion(gestion);
 
   const pintarTablas = () => {
     app.querySelector("#vendedores").innerHTML = tablaVendedores(datos.vendedores, ui.tienda?.tienda_id);
@@ -133,6 +142,7 @@ export async function renderAdmin(app) {
   };
 
   const alClick = (e) => {
+    if (gestion.contains(e.target)) return;
     const directa = e.target.closest("[data-accion]");
     if (directa) return avanzarDirecta(directa);
     if (e.target.closest("#refrescar")) { recargar(); toast("Datos actualizados"); return; }

@@ -1,6 +1,6 @@
 import { precioPublico } from "./ui.js";
 
-// Carrito del cliente: solo guarda ids y cantidades; los precios salen siempre del catálogo.
+// Venta en curso del vendedor: solo guarda ids y cantidades; los precios salen siempre del catálogo.
 
 const CLAVE = "bisnea:carrito";
 const EVENTO = "carrito:cambio";
@@ -60,5 +60,8 @@ export function detallar(items, productos) {
     return producto ? [{ producto, cantidad, subtotal: precioPublico(producto) * cantidad }] : [];
   });
 }
+
+/** Lo que gana el vendedor si se concreta la venta. */
+export const ganancia = (lineas) => lineas.reduce((suma, l) => suma + Number(l.producto.comision) * l.cantidad, 0);
 
 export const total = (lineas) => lineas.reduce((suma, l) => suma + l.subtotal, 0);

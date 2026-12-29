@@ -1,12 +1,23 @@
 // Diálogo accesible: atrapa el foco, se cierra con Escape o tocando fuera y devuelve el foco a quien lo abrió.
 
 import { ocultarToast } from "./ui.js";
+import { SIN_MOVIMIENTO } from "./transiciones.js";
 
 const FOCALIZABLES = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+
+// Igual que la animación de salida en glass.css.
+const SALIDA_MS = 320;
 
 let abiertos = 0;
 /** El router no debe repintar la tienda mientras un diálogo se cierra con el botón Atrás. */
 export const hayDialogoAbierto = () => abiertos > 0;
+
+/** Con una hoja abierta, la pantalla de atrás se encoge un poco, como en iOS. */
+function encogerFondo(encoger) {
+  const main = document.querySelector("main");
+  if (encoger) main.style.transformOrigin = `50% ${window.scrollY - main.offsetTop}px`;
+  document.documentElement.classList.toggle("hoja-abierta", encoger);
+}
 
 /** `html` debe incluir un elemento [role="dialog"] con tabindex="-1". */
 export function abrirDialogo({ clase = "", html, alCerrar }) {
@@ -24,6 +35,7 @@ export function abrirDialogo({ clase = "", html, alCerrar }) {
   // El botón Atrás del teléfono cierra la hoja: se agrega una entrada al historial mientras está abierta.
   history.pushState({ dialogo: true }, "");
   abiertos += 1;
+  encogerFondo(true);
 
   const visibles = () => [...panel.querySelectorAll(FOCALIZABLES)].filter((el) => el.offsetParent !== null);
   function cerrar() {
@@ -38,7 +50,10 @@ export function abrirDialogo({ clase = "", html, alCerrar }) {
     window.removeEventListener("popstate", terminar);
     document.removeEventListener("keydown", alTeclear);
     setTimeout(() => { abiertos -= 1; });
-    fondo.remove();
+    fondo.inert = true;
+    fondo.classList.add("saliendo");
+    setTimeout(() => fondo.remove(), SIN_MOVIMIENTO ? 0 : SALIDA_MS);
+    encogerFondo(false);
     document.body.style.overflow = desbordePrevio;
     if (origen?.isConnected) origen.focus();
     if (alCerrar) alCerrar();

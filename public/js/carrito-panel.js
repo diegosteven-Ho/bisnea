@@ -1,10 +1,11 @@
 import { abrirDialogo } from "./dialogo.js";
-import { leerCarrito, cambiarCantidad, quitar, detallar, total, MAX_CANTIDAD } from "./carrito.js";
+import { leerCarrito, cambiarCantidad, quitar, detallar, total, ganancia, MAX_CANTIDAD } from "./carrito.js";
 import { dinero } from "./ui.js";
 import { listaCarrito, vacio } from "./carrito-vistas.js";
 import { renderPedido } from "./pedido.js";
+import { deslizarPaso } from "./transiciones.js";
 
-// Panel del carrito: lateral en escritorio y hoja completa en móvil.
+// Panel de la venta: lateral en escritorio y hoja completa en móvil.
 
 export function abrirCarrito(productos, vendedor) {
   let paso = "carrito";
@@ -18,7 +19,7 @@ export function abrirCarrito(productos, vendedor) {
 
   function pintarCarrito(enfocar) {
     const actuales = lineas();
-    contenedor.innerHTML = actuales.length ? listaCarrito(actuales, dinero(total(actuales))) : vacio();
+    contenedor.innerHTML = actuales.length ? listaCarrito(actuales, dinero(total(actuales)), vendedor ? dinero(ganancia(actuales)) : "") : vacio();
     const destino = enfocar ? contenedor.querySelector(enfocar) : contenedor.querySelector("#titulo-carrito");
     (destino && !destino.disabled ? destino : contenedor.querySelector("#titulo-carrito")).focus();
   }
@@ -26,7 +27,7 @@ export function abrirCarrito(productos, vendedor) {
     if (paso !== "carrito") return;
     pintarCarrito(foco);
     const actuales = lineas();
-    fondo.querySelector("#anuncio-carrito").textContent = actuales.length ? `Total ${dinero(total(actuales))}` : "Tu carrito está vacío";
+    fondo.querySelector("#anuncio-carrito").textContent = actuales.length ? `Total ${dinero(total(actuales))}` : "No hay productos en la venta";
   }
   let foco = null;
   window.addEventListener("carrito:cambio", alCambiar);
@@ -35,9 +36,10 @@ export function abrirCarrito(productos, vendedor) {
     paso = "pedido";
     renderPedido(contenedor, {
       lineas: lineas(), vendedor,
-      alVolver: () => { paso = "carrito"; pintarCarrito(); },
+      alVolver: () => { paso = "carrito"; pintarCarrito(); deslizarPaso(contenedor, -1); },
       alConfirmar: () => { paso = "confirmado"; },
     });
+    deslizarPaso(contenedor, 1);
   };
 
   const cantidadDe = (id) => leerCarrito().find((i) => i.id === id)?.cantidad ?? 0;

@@ -15,7 +15,8 @@ const fecha = (iso) => (iso ? new Date(iso).toLocaleDateString("es-SV", { day: "
 const fechaHora = (iso) => new Date(iso).toLocaleString("es-SV", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 function accionesDirecta(p) {
-  const paso = SIGUIENTE_PASO[p.estado];
+  // Lo que se recoge en un punto no se despacha: de confirmado pasa a entregado.
+  const paso = p.punto && p.estado === "confirmado" ? SIGUIENTE_PASO.en_camino : SIGUIENTE_PASO[p.estado];
   if (p.slug || !paso) return "";
   const [accion, texto] = paso;
   return `<div class="fila acciones-directa">
@@ -67,7 +68,7 @@ export function graficaCatalogos(catalogos) {
 export function tablaVendedores(vendedores, seleccionada) {
   const filas = vendedores.map((v) => `
     <tr data-tienda="${esc(v.tienda_id)}" class="${v.tienda_id === seleccionada ? "activa" : ""}">
-      <td><button type="button" class="btn-fila" aria-pressed="${v.tienda_id === seleccionada}">${esc(v.tienda)}</button><br><a class="small" href="/?v=${esc(v.slug)}" data-link>?v=${esc(v.slug)}</a></td>
+      <td><button type="button" class="btn-fila" aria-pressed="${v.tienda_id === seleccionada}">${esc(v.tienda)}</button></td>
       <td class="small">${esc(v.email)}</td>
       <td class="num">${v.pedidos}</td><td class="num">${v.entregados}</td>
       <td class="num">${dinero(v.ventas)}</td><td class="num">${dinero(v.ganancia_vendedor)}</td>
@@ -84,7 +85,7 @@ export function tablaVendedores(vendedores, seleccionada) {
 export function tablaPedidos(pedidos, titulo, filtro) {
   const texto = filtro.texto.trim().toLowerCase();
   const visibles = pedidos.filter((p) => (!filtro.estado || p.estado === filtro.estado)
-    && (!texto || `${p.cliente} ${p.tienda} ${p.lineas.map((l) => l.producto).join(" ")} ${p.guia || ""}`.toLowerCase().includes(texto)));
+    && (!texto || `${p.cliente} ${p.tienda} ${p.lineas.map((l) => l.producto).join(" ")} ${p.guia || ""} ${p.punto || ""}`.toLowerCase().includes(texto)));
   const filas = visibles.map((p) => {
     const [txt, clase] = ESTADOS[p.estado];
     return `<tr>
@@ -92,7 +93,7 @@ export function tablaPedidos(pedidos, titulo, filtro) {
       <td class="small">${p.lineas.map((l) => `${esc(l.producto)} × ${l.cantidad}`).join("<br>")}</td><td class="small">${esc(p.cliente)}<br><a href="https://wa.me/${esc(whatsappInternacional(p.telefono))}" target="_blank" rel="noopener">${esc(p.telefono)}</a></td>
       <td class="num">${dinero(p.total)}</td><td class="num">${dinero(p.lineas.reduce((suma, l) => suma + Number(l.ganancia), 0))}</td>
       <td class="small">${p.metodo_pago === "tarjeta" ? "💳 Tarjeta" : "💵 Efectivo"}</td>
-      <td class="small">${p.guia ? `${EMPRESAS[p.empresa_envio] || ""} ${esc(p.guia)}` : "—"}</td>
+      <td class="small">${p.punto ? `Recoge en ${esc(p.punto)}` : p.guia ? `${EMPRESAS[p.empresa_envio] || ""} ${esc(p.guia)}` : "—"}</td>
       <td><span class="estado ${clase}">${txt}</span>${accionesDirecta(p)}</td></tr>`;
   }).join("");
   const opciones = Object.entries(ESTADOS).map(([k, [t]]) => `<option value="${k}" ${filtro.estado === k ? "selected" : ""}>${t}</option>`).join("");
@@ -104,7 +105,7 @@ export function tablaPedidos(pedidos, titulo, filtro) {
       </div></div>
     <div class="tabla-scroll"><table class="tabla">
       <thead><tr><th scope="col">Fecha</th><th scope="col">Vendedor</th><th scope="col">Producto</th><th scope="col">Cliente</th><th scope="col">Total</th><th scope="col">Ganancia vendedor</th>
-        <th scope="col">Pago</th><th scope="col">Guía</th><th scope="col">Estado</th></tr></thead>
+        <th scope="col">Pago</th><th scope="col">Entrega</th><th scope="col">Estado</th></tr></thead>
       <tbody>${filas || `<tr><td colspan="9" class="small muted">Sin pedidos.</td></tr>`}</tbody></table></div></div>`;
 }
 

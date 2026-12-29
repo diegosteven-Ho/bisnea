@@ -1,27 +1,35 @@
-// Confeti del tablero del vendedor. La tienda del cliente no usa animaciones de entrada.
+import { esc } from "./ui.js";
+import { SIN_MOVIMIENTO } from "./transiciones.js";
 
-const SIN_MOVIMIENTO = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const COLORES_CONFETI = ["#6346e0", "#16161a", "#8d8c93", "#cfcfcb"];
-const PIEZAS_CONFETI = 22;
+// Confirmación a pantalla completa: un círculo verde crece desde el botón y muestra el resultado.
 
-/** Pequeña explosión de confeti desde un elemento (al crear una guía o vender). */
-export function celebrar(el) {
-  if (SIN_MOVIMIENTO || !el) return;
-  const r = el.getBoundingClientRect();
-  for (let i = 0; i < PIEZAS_CONFETI; i += 1) {
-    const pieza = document.createElement("span");
-    pieza.className = "confeti";
-    pieza.style.left = `${r.left + r.width / 2}px`;
-    pieza.style.top = `${r.top + r.height / 2}px`;
-    pieza.style.background = COLORES_CONFETI[i % COLORES_CONFETI.length];
-    document.body.appendChild(pieza);
-    const angulo = (Math.PI * 2 * i) / PIEZAS_CONFETI + Math.random() * 0.4;
-    const distancia = 70 + Math.random() * 90;
-    const dx = Math.cos(angulo) * distancia;
-    const dy = Math.sin(angulo) * distancia - 60;
-    pieza.animate([
-      { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
-      { transform: `translate(${dx}px, ${dy + 120}px) rotate(${Math.random() * 540}deg)`, opacity: 0 },
-    ], { duration: 900, easing: "cubic-bezier(.2,.8,.3,1)" }).finished.then(() => pieza.remove());
-  }
+const DURACION_CIRCULO_MS = 520;
+const DURACION_SALIDA_MS = 320;
+const VISIBLE_MS = 1700;
+
+/** Se cierra sola o al tocarla. `alCubrir` corre cuando el verde ya tapa la pantalla. */
+export function confirmarEnVerde(origen, { monto, texto, alCubrir }) {
+  const r = origen.getBoundingClientRect();
+  const x = r.left + r.width / 2;
+  const y = r.top + r.height / 2;
+  const radio = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+  const capa = document.createElement("div");
+  capa.className = "confirmacion-verde";
+  capa.setAttribute("role", "status");
+  capa.innerHTML = `<div><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 25.5 20 35.5 38.5 13" pathLength="1"/></svg>
+    <strong class="num">${esc(monto)}</strong><span>${esc(texto)}</span></div>`;
+  document.body.append(capa);
+
+  let cerrada = false;
+  const cerrar = async () => {
+    if (cerrada) return;
+    cerrada = true;
+    if (!SIN_MOVIMIENTO) await capa.animate([{ opacity: 1 }, { opacity: 0 }], { duration: DURACION_SALIDA_MS, easing: "ease", fill: "forwards" }).finished;
+    capa.remove();
+  };
+  setTimeout(cerrar, VISIBLE_MS);
+  if (SIN_MOVIMIENTO) { capa.addEventListener("click", cerrar); alCubrir?.(); return; }
+  capa.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${radio}px at ${x}px ${y}px)` }],
+    { duration: DURACION_CIRCULO_MS, easing: "cubic-bezier(.5, 0, .2, 1)" });
+  setTimeout(() => { capa.addEventListener("click", cerrar); alCubrir?.(); }, DURACION_CIRCULO_MS);
 }

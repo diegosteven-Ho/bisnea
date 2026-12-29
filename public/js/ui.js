@@ -38,12 +38,15 @@ export function mensajeError(error) {
   return texto;
 }
 
+/** Ruta de la versión sin fondo de una foto del catálogo. */
+export const rutaRecorte = (url) => url.replace(/^\/img\/(?:zg|productos)\/(.+)\.\w+$/, "/img/recortes/$1.webp");
+
 // `alt` vacío cuando el nombre ya está escrito al lado.
 export function fotoProducto(p, alt = p.nombre) {
   if (p.imagen_url) {
     // Versión sin fondo; si no existe para ese producto, queda la foto original.
     const original = esc(p.imagen_url);
-    const recorte = original.replace(/^\/img\/(?:zg|productos)\/(.+)\.\w+$/, "/img/recortes/$1.webp");
+    const recorte = rutaRecorte(original);
     return `<img src="${recorte}" alt="${esc(alt)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${original}'">`;
   }
   return `<span class="sin-foto" aria-hidden="true"></span>`;

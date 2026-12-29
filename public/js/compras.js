@@ -13,3 +13,6 @@ export function agruparCompras(filas, limite) {
   });
   return filas.length >= limite && compras.length > 1 ? compras.slice(0, -1) : compras;
 }
+
+/** Lo que gana el vendedor con las líneas de una compra. */
+export const gananciaDe = (lineas) => lineas.reduce((suma, l) => suma + Number(l.margen_unitario) * l.cantidad, 0);

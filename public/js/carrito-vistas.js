@@ -2,7 +2,7 @@ import { esc, dinero, fotoProducto, precioPublico } from "./ui.js";
 import { MAX_CANTIDAD } from "./carrito.js";
 import { ICONO_CERRAR } from "./iconos.js";
 
-// Plantillas del carrito y de la ficha.
+// Plantillas de la venta en curso y de la ficha.
 
 /** Selector de cantidad con − y +. `producto` identifica la línea cuando hay varias. */
 export function stepper({ cantidad, etiqueta, id = "", producto = "" }) {
@@ -17,10 +17,13 @@ export function stepper({ cantidad, etiqueta, id = "", producto = "" }) {
 
 export const cabecera = (titulo, { volver = false } = {}) => `
   <header class="panel-cab">
-    ${volver ? `<button type="button" class="icono-btn" data-volver aria-label="Volver al carrito">←</button>` : ""}
+    ${volver ? `<button type="button" class="icono-btn" data-volver aria-label="Volver a la venta">←</button>` : ""}
     <h2 id="titulo-carrito" tabindex="-1">${esc(titulo)}</h2>
     <button type="button" class="icono-btn" data-cerrar aria-label="Cerrar">${ICONO_CERRAR}</button>
   </header>`;
+
+/** `texto` vacío cuando la venta es directa de Bisnea y nadie gana comisión. */
+export const filaGanancia = (texto) => (texto ? `<p class="gana-fila">Vos ganás <strong class="num">${texto}</strong></p>` : "");
 
 export const linea = ({ producto, cantidad, subtotal }) => `
   <li class="linea">
@@ -37,14 +40,15 @@ export const linea = ({ producto, cantidad, subtotal }) => `
   </li>`;
 
 export const vacio = () => `
-  ${cabecera("Tu carrito")}
-  <div class="vacio panel-vacio"><h3>Tu carrito está vacío</h3><p>Agregá productos del catálogo para armar tu pedido.</p>
+  ${cabecera("Vender")}
+  <div class="vacio panel-vacio"><h3>Todavía no hay productos</h3><p>Elegí del catálogo lo que quiere tu cliente.</p>
     <button type="button" class="btn" data-cerrar>Ver productos</button></div>`;
 
-export const listaCarrito = (lineas, totalTexto) => `
-  ${cabecera("Tu carrito")}
+export const listaCarrito = (lineas, totalTexto, gananciaTexto) => `
+  ${cabecera("Vender")}
   <ul class="panel-lista">${lineas.map(linea).join("")}</ul>
   <div class="panel-pie">
-    <p class="total-fila">Total al recibir <strong class="num">${totalTexto}</strong></p>
+    <p class="total-fila">Total contra entrega <strong class="num">${totalTexto}</strong></p>
+    ${filaGanancia(gananciaTexto)}
     <button type="button" class="btn btn-grande" data-continuar>Continuar</button>
   </div>`;
