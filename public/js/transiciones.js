@@ -80,7 +80,12 @@ function contar(el) {
 export function animarEntrada(vista) {
   if (SIN_MOVIMIENTO) return;
   desplegar(vista.querySelectorAll(".producto:not(.esqueleto), .venta, .movimientos li"));
-  vista.querySelectorAll("[data-contar]").forEach(contar);
+  contarMontos(vista);
+}
+
+/** Hace subir desde cero los montos marcados con `data-contar`. */
+export function contarMontos(vista) {
+  if (!SIN_MOVIMIENTO) vista.querySelectorAll("[data-contar]").forEach(contar);
 }
 
 /** Paso siguiente (1) o anterior (-1) dentro de una misma hoja. */
@@ -88,4 +93,22 @@ export function deslizarPaso(contenedor, direccion) {
   if (SIN_MOVIMIENTO) return;
   contenedor.animate([{ transform: `translateX(${60 * direccion}px)`, opacity: 0 }, { transform: "none", opacity: 1 }],
     { duration: 380, easing: CURVA });
+}
+
+/** Una foto nueva entra suave en cuanto termina de cargar. */
+export function aparecer(foto) {
+  if (SIN_MOVIMIENTO || !(foto instanceof HTMLImageElement)) return;
+  const entrar = () => foto.animate([{ opacity: 0, transform: "scale(.94)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: CURVA });
+  if (foto.complete) entrar();
+  else foto.addEventListener("load", entrar, { once: true });
+}
+
+/** Cambia el afiche de la portada: la palabra sube y el producto entra desde la derecha. */
+export function cambiarAfiche(contenedor, html) {
+  contenedor.innerHTML = html;
+  if (SIN_MOVIMIENTO) return;
+  contenedor.querySelector(".afiche-palabra")?.animate([{ transform: "translateY(35%)", opacity: 0 }, { transform: "none", opacity: 1 }],
+    { duration: 420, easing: CURVA });
+  contenedor.querySelector(".afiche-foto")?.animate([{ transform: "translateX(45%)", opacity: 0 }, { transform: "none", opacity: 1 }],
+    { duration: 620, easing: REBOTE });
 }

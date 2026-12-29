@@ -1,3 +1,4 @@
+import { rodarMonto, cargandoEnBoton } from "./indicadores.js";
 import { abrirDialogo } from "./dialogo.js";
 import { agregar, leerCarrito, contarUnidades, MAX_CANTIDAD, MAX_LINEAS } from "./carrito.js";
 import { dinero, toast, fotoProducto, precioPublico, rutaRecorte } from "./ui.js";
@@ -30,11 +31,12 @@ export function abrirFicha(producto, { productos, alVerCarrito }) {
   const buscar = (selector) => fondo.querySelector(selector);
 
   function pintarCuenta() {
+    const verVenta = buscar("[data-ver-carrito]");
+    if (!verVenta) return; // las fichas limpias no lo llevan
     const unidades = contarUnidades(leerCarrito());
-    const cuenta = buscar("[data-ver-carrito] .carrito-cuenta");
-    cuenta.textContent = unidades;
-    buscar("[data-ver-carrito]").hidden = !unidades;
-    buscar("[data-ver-carrito]").setAttribute("aria-label", `Ver venta, ${unidades} ${unidades === 1 ? "producto" : "productos"}`);
+    verVenta.querySelector(".carrito-cuenta").textContent = unidades;
+    verVenta.hidden = !unidades;
+    verVenta.setAttribute("aria-label", `Ver venta, ${unidades} ${unidades === 1 ? "producto" : "productos"}`);
   }
 
   function quitar3D() {
@@ -45,7 +47,7 @@ export function abrirFicha(producto, { productos, alVerCarrito }) {
   const boton3D = buscar("[data-3d]");
   const pintarBoton3D = (activo, texto = activo ? "Ver foto" : "Ver en 3D") => {
     boton3D.setAttribute("aria-pressed", String(activo));
-    boton3D.textContent = texto;
+    boton3D.innerHTML = texto;
   };
   const verFoto = () => {
     quitar3D();
@@ -55,7 +57,7 @@ export function abrirFicha(producto, { productos, alVerCarrito }) {
   const ver3D = async () => {
     quitar3D();
     const turno = turno3D;
-    pintarBoton3D(true, "Cargando…");
+    pintarBoton3D(true, cargandoEnBoton("Cargando"));
     try {
       const { montar3D } = await import("./vista-3d.js");
       const apagar = await montar3D(buscar(".ficha-foto"), rutaRecorte(actual.imagen_url), () => turno === turno3D);
@@ -76,8 +78,8 @@ export function abrirFicha(producto, { productos, alVerCarrito }) {
     campo.value = String(cantidad);
     buscar("[data-menos]").disabled = cantidad <= 1;
     buscar("[data-mas]").disabled = cantidad >= MAX_CANTIDAD;
-    buscar("#precio-ficha").textContent = dinero(precioPublico(actual) * cantidad);
-    buscar("#gana-ficha").textContent = dinero(actual.comision * cantidad);
+    rodarMonto(buscar("#precio-ficha"), dinero(precioPublico(actual) * cantidad));
+    rodarMonto(buscar("#gana-ficha"), dinero(actual.comision * cantidad));
   };
 
   const pintarProducto = () => {

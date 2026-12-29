@@ -1,8 +1,10 @@
-import { confirmarEnVerde } from "./animaciones.js";
+import { ocupar } from "./indicadores.js";
+import { confirmarEnGrande } from "./animaciones.js";
 import { supabase } from "./supabase.js";
 import { vaciar, total, ganancia } from "./carrito.js";
 import { esc, dinero, mensajeError, soloDigitos, whatsappInternacional } from "./ui.js";
 import { tablaLista } from "./acceso.js";
+import { gananciasVisibles } from "./privacidad.js";
 import { cabecera, filaGanancia } from "./carrito-vistas.js";
 
 // Datos del cliente: los llena el vendedor. Siempre es contra entrega y en efectivo.
@@ -31,7 +33,7 @@ function confirmacion(vendedor, resultado, form, gana) {
       <p class="muted">Confirmala con ${esc(form.nombre)} antes de despachar.</p>
       <div class="fila">
         <a class="btn btn-wa" target="_blank" rel="noopener" href="${esc(enlace)}">Confirmar por WhatsApp</a>
-        <button type="button" class="btn btn-ghost" data-cerrar>Seguir vendiendo</button>
+        <button type="button" class="btn btn-ghost" data-cerrar data-ver-productos>Seguir vendiendo</button>
       </div>
     </div>`;
 }
@@ -118,7 +120,7 @@ export function renderPedido(contenedor, { lineas, vendedor, alVolver, alConfirm
 
     enviando = true;
     const boton = contenedor.querySelector("#enviar-pedido");
-    boton.disabled = true;
+    const liberar = ocupar(boton, "Registrando");
     const { data, error } = await supabase.rpc("crear_compra", {
       p_items: lineas.map((l) => ({ producto: l.producto.id, cantidad: l.cantidad })),
       p_nombre: entrega.nombre, p_telefono: entrega.telefono, p_direccion: entrega.direccion, p_metodo: METODO,
@@ -128,14 +130,14 @@ export function renderPedido(contenedor, { lineas, vendedor, alVolver, alConfirm
     enviando = false;
     if (error) {
       // La venta y lo escrito se conservan para reintentar.
-      boton.disabled = false;
+      liberar();
       errorPedido.textContent = mensajeError(error);
       return;
     }
     alConfirmar();
     vaciar();
-    confirmarEnVerde(boton, {
-      monto: gana ? `Ganás ${gana}` : dinero(suma),
+    confirmarEnGrande(boton, {
+      monto: gana && gananciasVisibles() ? `Ganás ${gana}` : dinero(suma),
       texto: `Venta registrada para ${entrega.nombre}`,
       alCubrir: () => {
         contenedor.innerHTML = confirmacion(vendedor, data, entrega, gana);

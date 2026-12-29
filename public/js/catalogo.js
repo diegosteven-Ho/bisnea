@@ -2,13 +2,14 @@ import { supabase } from "./supabase.js";
 import { abrirFicha } from "./ficha.js";
 import { abrirCarrito } from "./carrito-panel.js";
 import { leerCarrito, contarUnidades, detallar } from "./carrito.js";
-import { variantesDe } from "./variantes.js";
+import { variantesDe, agruparModelos } from "./variantes.js";
 import { esc, mensajeError } from "./ui.js";
 import { agruparCategorias, filtrarProductos, ordenarProductos } from "./catalogo-filtros.js";
+import { afiche, categorias } from "./portada.js";
 import { montarMenu } from "./menu.js";
-import { desplegar } from "./transiciones.js";
+import { desplegar, cambiarAfiche } from "./transiciones.js";
 import { salir } from "./acceso.js";
-import { menuCatalogo, botonLupa, marcaCarrito, buscador, botonCarrito, categorias, cabeceraResultados, tarjeta, sinResultados, esqueleto } from "./catalogo-vistas.js";
+import { menuCatalogo, botonLupa, marcaCarrito, buscador, botonCarrito, cabeceraResultados, tarjeta, cambiarColor, sinResultados, esqueleto } from "./catalogo-vistas.js";
 
 // Portada: el catálogo privado, visto por el vendedor.
 
@@ -16,8 +17,10 @@ import { menuCatalogo, botonLupa, marcaCarrito, buscador, botonCarrito, categori
 const CATALOGO_POR_CATEGORIA = "zapatos-gorras";
 const NOMBRES_CATALOGO = { activewear: "Ropa deportiva" };
 const ESPERA_ANUNCIO_MS = 400;
-// Desde cuántos píxeles de scroll el título se compacta.
-const SCROLL_COMPACTO = 24;
+
+let ultimos = null;
+/** Los productos ya cargados; solo los pide si todavía no hay. */
+export const productosCargados = async () => ultimos ?? cargarProductos();
 
 export async function cargarProductos() {
   const { data, error } = await supabase.from("productos")
@@ -25,9 +28,10 @@ export async function cargarProductos() {
     .eq("activo", true)
     .order("categoria", { ascending: false }).order("nombre");
   if (error) throw error;
-  return data.map((p) => ({
+  ultimos = data.map((p) => ({
     ...p, grupo: p.catalogos.slug === CATALOGO_POR_CATEGORIA ? p.categoria : NOMBRES_CATALOGO[p.catalogos.slug] ?? p.catalogos.nombre,
   }));
+  return ultimos;
 }
 
 const buscadorEl = () => document.getElementById("busqueda-slot");
@@ -63,24 +67,37 @@ export async function renderCatalogo(app, { vendedor, esAdmin }) {
   const botonBorrar = buscadorEl().querySelector("[data-borrar-busqueda]");
 
   const unidades = () => contarUnidades(detallar(leerCarrito(), productos).map((l) => ({ cantidad: l.cantidad })));
-  const unidadesPorProducto = () => new Map(leerCarrito().map((l) => [l.id, l.cantidad]));
+  /** Cuenta las unidades en la venta de un producto, sumando todos los colores de su modelo. */
+  const contadorDeVenta = () => {
+    const enVenta = new Map(leerCarrito().map((l) => [l.id, l.cantidad]));
+    return (producto, modelo) => (modelo ? modelo.colores.map((c) => c.producto) : [producto])
+      .reduce((suma, p) => suma + (enVenta.get(p.id) ?? 0), 0);
+  };
+  const productoDe = (id) => productos.find((p) => p.id === id);
+  const marcar = (boton, unidadesDe) => {
+    const producto = productoDe(boton.dataset.producto);
+    marcaCarrito(boton, unidadesDe(producto, variantesDe(producto, productos)));
+  };
   const pintarCarrito = () => {
-    carritoEl().innerHTML = botonCarrito(unidades());
-    const porProducto = unidadesPorProducto();
-    app.querySelectorAll("#productos [data-producto]").forEach((b) => marcaCarrito(b, porProducto.get(b.dataset.producto) ?? 0));
+    // El vendedor tiene "Vender" en la barra de abajo; la venta directa del dueño no lleva barra.
+    if (!vendedor) carritoEl().innerHTML = botonCarrito(unidades());
+    const unidadesDe = contadorDeVenta();
+    app.querySelectorAll("#productos [data-producto]").forEach((b) => marcar(b, unidadesDe));
   };
   pintarCarrito();
 
   app.innerHTML = `
     <h1 class="solo-lectores">Catálogo de Bisnea</h1>
-    <div id="categorias">${categorias(lista, estado.grupo)}</div>
+    <div id="afiche">${afiche(productos, estado.grupo)}</div>
+    <div id="categorias">${categorias(lista, productos, estado.grupo)}</div>
     <div class="resultados" id="resultados"></div>
     <p class="solo-lectores" role="status" id="anuncio"></p>
     <section class="grid" id="productos" aria-label="Productos"></section>`;
 
   // La fila de categorías no se repinta: conserva el foco y su desplazamiento.
+  // Al buscar se revisa todo el catálogo, así que ninguna queda marcada.
   const marcarCategoria = () => app.querySelectorAll("[data-grupo]").forEach((b) => {
-    const elegida = b.dataset.grupo === estado.grupo;
+    const elegida = !estado.busqueda.trim() && b.dataset.grupo === estado.grupo;
     b.setAttribute("aria-pressed", String(elegida));
     if (elegida) b.scrollIntoView({ block: "nearest", inline: "nearest" });
   });
@@ -92,24 +109,28 @@ export async function renderCatalogo(app, { vendedor, esAdmin }) {
       if (el) el.textContent = `${cantidad} ${cantidad === 1 ? "producto" : "productos"}`;
     }, ESPERA_ANUNCIO_MS);
   };
+  const modelosVisibles = () => agruparModelos(ordenarProductos(filtrarProductos(productos, estado), estado.orden), productos);
   const pintar = () => {
-    const visibles = ordenarProductos(filtrarProductos(productos, estado), estado.orden);
+    const visibles = modelosVisibles();
     app.querySelector("#resultados").innerHTML = cabeceraResultados({ ...estado, cantidad: visibles.length });
-    const porProducto = unidadesPorProducto();
+    const unidadesDe = contadorDeVenta();
     app.querySelector("#productos").innerHTML = visibles.length
-      ? visibles.map((p) => tarjeta(p, variantesDe(p, productos), porProducto.get(p.id) ?? 0)).join("")
+      ? visibles.map(({ producto, modelo }) => tarjeta(producto, modelo, unidadesDe(producto, modelo))).join("")
       : sinResultados(estado);
+    // Al buscar, los resultados van primero.
+    app.querySelector("#afiche").hidden = Boolean(estado.busqueda.trim());
     botonBorrar.hidden = !estado.busqueda;
   };
   const cambiar = (cambios) => {
     const grupoAnterior = estado.grupo;
     estado = { ...estado, ...cambios };
     pintar();
+    marcarCategoria();
     if (estado.grupo !== grupoAnterior) {
-      marcarCategoria();
+      cambiarAfiche(app.querySelector("#afiche"), afiche(productos, estado.grupo));
       desplegar(app.querySelectorAll("#productos .producto"));
     }
-    anunciar(filtrarProductos(productos, estado).length);
+    anunciar(modelosVisibles().length);
   };
   pintar();
 
@@ -131,9 +152,17 @@ export async function renderCatalogo(app, { vendedor, esAdmin }) {
     const filtro = e.target.closest("[data-grupo]");
     if (filtro) { campo.value = ""; return cambiar({ grupo: filtro.dataset.grupo, busqueda: "" }); }
     if (e.target.closest("[data-limpiar]")) { campo.value = ""; return cambiar({ busqueda: "" }); }
+    const color = e.target.closest("[data-color-tarjeta]");
+    if (color) {
+      const elegido = productoDe(color.dataset.colorTarjeta);
+      const tarjetaEl = color.closest(".producto");
+      if (color.getAttribute("aria-pressed") === "true") return;
+      cambiarColor(tarjetaEl, elegido, variantesDe(elegido, productos));
+      return marcar(tarjetaEl.querySelector("[data-producto]"), contadorDeVenta());
+    }
     // Toda la tarjeta abre el producto.
     const boton = e.target.closest("[data-producto]") ?? e.target.closest(".producto")?.querySelector("[data-producto]");
-    const producto = boton && productos.find((p) => p.id === boton.dataset.producto);
+    const producto = boton && productoDe(boton.dataset.producto);
     if (producto) abrirFicha(producto, { productos, alVerCarrito: () => abrirCarrito(productos, vendedor) });
   };
   const alClickCabecera = (e) => {
@@ -148,15 +177,7 @@ export async function renderCatalogo(app, { vendedor, esAdmin }) {
     if (campo.value) alBorrar();
     lupa.focus();
   };
-  const topbar = document.querySelector(".topbar");
-  let pendiente = false;
-  const alScroll = () => {
-    if (pendiente) return;
-    pendiente = true;
-    requestAnimationFrame(() => { topbar.classList.toggle("compacta", window.scrollY > SCROLL_COMPACTO); pendiente = false; });
-  };
   lupa.addEventListener("click", alLupa);
-  window.addEventListener("scroll", alScroll, { passive: true });
   app.addEventListener("click", alClick);
   carritoEl().addEventListener("click", alClickCabecera);
   window.addEventListener("carrito:cambio", pintarCarrito);
@@ -167,7 +188,6 @@ export async function renderCatalogo(app, { vendedor, esAdmin }) {
     desmontarMenu();
     carritoEl()?.removeEventListener("click", alClickCabecera);
     window.removeEventListener("carrito:cambio", pintarCarrito);
-    window.removeEventListener("scroll", alScroll);
     lupa.removeEventListener("click", alLupa);
     buscadorEl().hidden = false;
     limpiarCabecera();

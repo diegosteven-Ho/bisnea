@@ -39,10 +39,11 @@ async function fotoJpeg(producto) {
 }
 
 /** Carga las fotos por tandas para no saturar el teléfono. */
-async function cargarFotos(productos) {
+async function cargarFotos(productos, alAvanzar) {
   let fotos = [];
   for (let i = 0; i < productos.length; i += FOTOS_A_LA_VEZ) {
     fotos = [...fotos, ...await Promise.all(productos.slice(i, i + FOTOS_A_LA_VEZ).map(fotoJpeg))];
+    alAvanzar?.(fotos.length / productos.length);
   }
   return fotos;
 }
@@ -69,9 +70,9 @@ function pintarProducto(doc, producto, foto, posicion) {
   doc.setFont("helvetica", "bold").setFontSize(11).text(dinero(precioPublico(producto)), x, y + lado + 13);
 }
 
-/** Devuelve un File listo para descargar o compartir. */
-export async function crearCatalogoPdf({ titulo, productos, vendedor }) {
-  const [{ jsPDF }, fotos] = await Promise.all([import(JSPDF), cargarFotos(productos)]);
+/** Devuelve un File listo para descargar o compartir. `alAvanzar` recibe de 0 a 1 mientras cargan las fotos. */
+export async function crearCatalogoPdf({ titulo, productos, vendedor, alAvanzar }) {
+  const [{ jsPDF }, fotos] = await Promise.all([import(JSPDF), cargarFotos(productos, alAvanzar)]);
   const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
   doc.setProperties({ title: `Catálogo ${titulo}` });
   const porPagina = COLUMNAS * FILAS;

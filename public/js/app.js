@@ -1,8 +1,11 @@
-import { renderCatalogo } from "./catalogo.js";
+import { renderCatalogo, productosCargados } from "./catalogo.js";
+import { abrirCarrito } from "./carrito-panel.js";
+import { toast, mensajeError } from "./ui.js";
 import { renderVentas } from "./ventas.js";
 import { renderBilletera } from "./billetera.js";
-import { renderCompartir } from "./panel-compartir.js";
+import { renderPerfil } from "./perfil.js";
 import { mostrarBarra, ocultarBarra, lugarEnBarra } from "./barra.js";
+import { mostrarOjo, ocultarOjo } from "./privacidad.js";
 import { deslizarPantalla, animarEntrada } from "./transiciones.js";
 import { renderAdmin } from "./admin.js";
 import { resolverAcceso, renderAuth, renderErrorAcceso } from "./acceso.js";
@@ -10,7 +13,8 @@ import { renderRegistro, renderEnRevision } from "./registro.js";
 import { hayDialogoAbierto } from "./dialogo.js";
 
 const app = document.getElementById("app");
-const PANTALLAS = { "/ventas": renderVentas, "/billetera": renderBilletera, "/pdf": renderCompartir };
+const PANTALLAS = { "/ventas": renderVentas, "/billetera": renderBilletera, "/perfil": renderPerfil };
+const RUTAS_ANTERIORES = { "/panel": "/ventas", "/pdf": "/perfil" };
 let limpiarVista = null;
 let accesoAprobado = null; // evita volver a consultar la cuenta en cada cambio de pestaña
 let turno = 0;
@@ -18,6 +22,16 @@ let vistaActual = null; // { vista, ruta } en pantalla
 // Cuánto se espera a que cargue una pestaña antes de deslizarla con su aviso de carga.
 const ESPERA_CARGA_MS = 250;
 const esperar = (ms) => new Promise((listo) => { setTimeout(listo, ms); });
+
+// Desde cuántos píxeles de scroll el encabezado se vuelve una cápsula de vidrio.
+const SCROLL_COMPACTO = 24;
+const topbar = document.querySelector(".topbar");
+let cuadroPendiente = false;
+window.addEventListener("scroll", () => {
+  if (cuadroPendiente) return;
+  cuadroPendiente = true;
+  requestAnimationFrame(() => { topbar.classList.toggle("compacta", window.scrollY > SCROLL_COMPACTO); cuadroPendiente = false; });
+}, { passive: true });
 
 /** Todo lo que no es admin exige entrar con una cuenta de vendedor. */
 async function renderPrivado(vista, ruta) {
@@ -35,8 +49,11 @@ async function renderPrivado(vista, ruta) {
   accesoAprobado = acceso;
   // La venta directa del dueño no tiene ventas propias ni billetera: solo usa el catálogo.
   const pantalla = vendedor && PANTALLAS[ruta];
-  if (vendedor) mostrarBarra(pantalla ? ruta : "/");
-  return pantalla ? pantalla(vista, vendedor) : renderCatalogo(vista, { vendedor, esAdmin });
+  if (vendedor) {
+    mostrarBarra(pantalla ? ruta : "/");
+    mostrarOjo();
+  }
+  return pantalla ? pantalla(vista, vendedor, sesion) : renderCatalogo(vista, { vendedor, esAdmin });
 }
 
 async function router() {
@@ -44,7 +61,8 @@ async function router() {
   const miTurno = turno;
   if (typeof limpiarVista === "function") limpiarVista();
   limpiarVista = null;
-  if (location.pathname === "/panel") history.replaceState({}, "", "/ventas"); // dirección anterior
+  const rutaNueva = RUTAS_ANTERIORES[location.pathname];
+  if (rutaNueva) history.replaceState({}, "", rutaNueva);
   const ruta = location.pathname;
   const vista = document.createElement("div");
   // Entre pestañas, la pantalla anterior sigue a la vista hasta que la nueva está lista para entrar.
@@ -56,7 +74,10 @@ async function router() {
   if (!entrePestañas) mostrar(0);
   // Admin también abre escribiendo /login (o /admin) en el link.
   const esRutaAdmin = ruta.startsWith("/admin") || ruta === "/login";
-  if (esRutaAdmin) ocultarBarra();
+  if (esRutaAdmin) {
+    ocultarBarra();
+    ocultarOjo();
+  }
   const pintado = esRutaAdmin ? renderAdmin(vista) : renderPrivado(vista, ruta);
   if (entrePestañas) {
     await Promise.race([pintado, esperar(ESPERA_CARGA_MS)]);
@@ -77,7 +98,30 @@ export function navegar(ruta) {
   router();
 }
 
+/** "Vender" de la barra: abre la venta en curso desde cualquier pantalla. */
+async function abrirVenta(boton) {
+  if (boton.disabled || !accesoAprobado) return;
+  boton.disabled = true;
+  try {
+    const productos = await productosCargados();
+    if (hayDialogoAbierto()) return;
+    boton.disabled = false; // antes de abrir: al cerrar, el foco vuelve a este botón
+    boton.focus({ preventScroll: true });
+    abrirCarrito(productos, accesoAprobado.vendedor, ({ vendida, verProductos }) => {
+      if (location.pathname === "/") return;
+      if (verProductos) navegar("/");
+      else if (vendida) router(); // Ventas y Billetera ya cambiaron
+    });
+  } catch (error) {
+    toast(mensajeError(error), "error");
+  } finally {
+    boton.disabled = false;
+  }
+}
+
 document.addEventListener("click", (e) => {
+  const vender = e.target.closest("[data-vender]");
+  if (vender) return abrirVenta(vender);
   const link = e.target.closest("a[data-link]");
   if (!link || e.metaKey || e.ctrlKey) return;
   e.preventDefault();

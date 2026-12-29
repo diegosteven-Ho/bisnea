@@ -1,3 +1,4 @@
+import { ocupar } from "./indicadores.js";
 import { supabase } from "./supabase.js";
 import { esc, toast, mensajeError, slugify, soloDigitos, whatsappInternacional } from "./ui.js";
 import { salir } from "./acceso.js";
@@ -89,8 +90,7 @@ export function renderRegistro(app, { sesion, vendedor, rechazado, alEnviar }) {
     if (cuenta.length < 6 || cuenta.length > 20) return mostrarError("Revisá el número de cuenta.", form.cuenta);
 
     const boton = form.querySelector('[type="submit"]');
-    boton.disabled = true;
-    boton.textContent = "Enviando…";
+    const liberar = ocupar(boton, "Enviando");
     try {
       const fotos = await Promise.all([datos.frente, datos.reverso].map(comprimir))
         .catch(() => { throw new Error("No pudimos leer una de las fotos. Probá con otra en JPG o PNG."); });
@@ -103,8 +103,7 @@ export function renderRegistro(app, { sesion, vendedor, rechazado, alEnviar }) {
       toast("Registro enviado");
       alEnviar();
     } catch (error) {
-      boton.disabled = false;
-      boton.textContent = "Enviar registro";
+      liberar();
       mostrarError(mensajeError(error));
     }
   });

@@ -1,0 +1,81 @@
+/* Portada del catálogo: afiche, categorías con foto y tarjetas de producto. Se carga después de glass.css. */
+
+/* Afiche: un solo color plano, la palabra gigante detrás del producto */
+.afiche {
+  container-type: inline-size; position: relative; display: block; width: 100%; height: clamp(240px, 64vw, 400px); padding: 0; overflow: hidden;
+  border: 0; border-radius: 28px; background: var(--accion); color: #fff; font: inherit; text-align: left; cursor: pointer;
+}
+.afiche:focus-visible { outline: 2px solid var(--accion); outline-offset: 3px; }
+.afiche-esqueleto { background: var(--piedra); cursor: default; }
+.afiche-palabra {
+  position: absolute; inset: 0 0 auto; padding-top: .12em; text-align: center; text-transform: uppercase; white-space: nowrap;
+  font-size: min(calc(136cqw / var(--letras)), 17rem); font-weight: 850; line-height: .95; letter-spacing: -.055em;
+}
+.afiche-foto { position: absolute; inset: 15% 0 23%; display: grid; place-items: center; }
+.afiche-foto img { display: block; width: min(76%, 560px); height: 100%; min-height: 0; object-fit: contain; filter: drop-shadow(0 18px 14px rgba(24, 10, 80, .38)); }
+.afiche-pie { position: absolute; inset: auto 0 0; display: flex; align-items: flex-end; justify-content: space-between; gap: .75rem; padding: 1rem 1.1rem; }
+.afiche-pie > span:first-child { display: grid; min-width: 0; }
+.afiche-pie small { font-size: .78rem; opacity: .85; }
+.afiche-pie strong { overflow: hidden; font-size: .98rem; font-weight: 600; letter-spacing: -.015em; text-overflow: ellipsis; white-space: nowrap; }
+.afiche-ver { flex: none; padding: .55rem .95rem; border-radius: 99px; background: #fff; color: var(--accion-texto); font-size: .88rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+/* Al bajar, la palabra se queda un poco atrás del producto */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .afiche-palabra { animation: se-queda linear both; animation-timeline: scroll(); animation-range: 0 420px; }
+    @keyframes se-queda { to { translate: 0 46px; } }
+  }
+}
+
+/* Categorías */
+.secciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: .6rem; margin-top: .75rem; }
+.seccion { display: grid; gap: .4rem; min-width: 0; padding: 0; border: 0; background: none; color: var(--gris); font: inherit; font-size: .8rem; line-height: 1.2; text-align: center; cursor: pointer; }
+.seccion-foto { display: grid; place-items: center; height: 72px; padding: .55rem; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1px var(--piedra-linea); transition: box-shadow var(--rapido); }
+.seccion-foto img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .16)); }
+span.seccion .seccion-foto { background: var(--piedra); }
+.seccion[aria-pressed="true"] { color: var(--accion-texto); font-weight: 650; }
+.seccion[aria-pressed="true"] .seccion-foto { box-shadow: inset 0 0 0 2px var(--accion); }
+.seccion:focus-visible { outline: 2px solid var(--accion); outline-offset: 3px; border-radius: 18px; }
+
+.resultados { align-items: baseline; justify-content: space-between; margin: 1.5rem 0 .75rem; }
+.resultados h2 { font-size: 1.35rem; letter-spacing: -.03em; }
+
+/* Tarjetas: todas iguales; la foto arriba y los datos abajo, siempre en el mismo lugar */
+.grid { gap: .6rem; }
+.producto { display: flex; flex-direction: column; padding: .3rem .3rem .75rem; border-radius: 22px; background: #fff; box-shadow: inset 0 0 0 1px var(--piedra-linea); }
+.producto .foto { aspect-ratio: 1.08; margin: 0 0 .35rem; padding: 14% 6% 4%; border-radius: 18px; }
+.producto h3 { margin: 0 .6rem; font-size: .92rem; font-weight: 600; line-height: 1.25; }
+.producto-tipo { margin: .1rem .6rem 0; font-size: .82rem; }
+.producto-pie { display: flex; align-items: flex-end; justify-content: space-between; gap: .5rem; margin: auto .45rem 0 .6rem; padding-top: .6rem; }
+.producto-pie > span { display: grid; }
+.producto .producto-pie .precio { margin: 0; font-size: 1.02rem; font-weight: 650; letter-spacing: -.02em; line-height: 36px; font-variant-numeric: tabular-nums; }
+.producto-gana { margin: -.35rem 0 0; font-size: .78rem; }
+.producto .btn-pedir, .producto .btn-pedir:not(.en-carrito) { position: static; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--accion-claro); box-shadow: none; color: var(--accion-texto); font-size: 1.25rem; font-weight: 500; }
+.producto .btn-pedir.en-carrito { background: var(--accion); color: #fff; font-size: .95rem; font-weight: 700; }
+.producto.esqueleto .foto { border-radius: 18px; }
+/* Colores: sueltos sobre la tarjeta, sin cápsula */
+.chip-vidrio, .producto .chip-vidrio { left: .25rem; top: .15rem; padding: 0; background: none; box-shadow: none; }
+.chip-vidrio b { color: var(--gris); }
+
+@media (hover: hover) {
+  .producto:hover { box-shadow: inset 0 0 0 1px #d6d3d1; }
+  .producto:hover .btn-pedir:not(.en-carrito) { background: var(--accion); color: #fff; }
+  .seccion:hover:not([aria-pressed="true"]) .seccion-foto { box-shadow: inset 0 0 0 1px #d6d3d1; }
+}
+@media (min-width: 641px) {
+  .grid { gap: 1rem; }
+  .afiche { height: clamp(300px, 34vw, 430px); border-radius: 36px; }
+  .afiche-pie { padding: 1.5rem 1.75rem; }
+  .afiche-pie strong { font-size: 1.2rem; }
+  .secciones { gap: 1rem; margin-top: 1rem; }
+  .seccion { display: flex; align-items: center; gap: 1rem; padding: .5rem; border-radius: 22px; box-shadow: inset 0 0 0 1px var(--piedra-linea); font-size: 1rem; text-align: left; }
+  .seccion .seccion-foto { flex: none; width: 92px; height: 76px; box-shadow: none; }
+  .seccion[aria-pressed="true"] .seccion-foto { box-shadow: none; }
+  .seccion[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accion); }
+  .resultados { margin: 2rem 0 1rem; }
+  .resultados h2 { font-size: 1.7rem; }
+}
+
+/* Lupa abierta en morado, y barra de abajo menos transparente para que no se ensucie con las fotos */
+.boton-redondo[data-lupa][aria-expanded="true"], .boton-redondo[data-lupa][aria-expanded="true"]:hover { background: var(--accion); color: #fff; }
+.nav-inferior { background: rgba(255, 255, 255, .82); }

@@ -1,3 +1,4 @@
+import { ICONO_ESPERANDO } from "./indicadores.js";
 import { esc, dinero, fotoProducto, whatsappInternacional } from "./ui.js";
 import { cabecera, filaGanancia } from "./carrito-vistas.js";
 import { gananciaDe } from "./compras.js";
@@ -32,19 +33,19 @@ const filaVenta = (v) => `
     <span class="venta-foto">${fotoProducto(v.lineas[0].productos || {}, "")}</span>
     <span class="venta-texto"><strong>${esc(v.cliente_nombre)}</strong>
       <span class="small muted">${esc(resumen(v))}</span>
-      <span class="small muted">${fecha(v.created_at)}${estaActiva(v) ? "" : ` · ${ESTADOS[v.estado].texto}`}</span></span>
+      <span class="small muted">${fecha(v.created_at)}${estaActiva(v) ? "" : ` <span class="estado ${ESTADOS[v.estado].clase}">${ESTADOS[v.estado].texto}</span>`}</span></span>
     <span class="venta-monto"><strong class="num">${dinero(v.total)}</strong>
-      ${v.estado === "cancelado" ? "" : `<span class="small gana num">Ganás ${dinero(gananciaDe(v.lineas))}</span>`}</span>
+      ${v.estado === "cancelado" ? "" : `<span class="small gana gana-venta num">Ganás ${dinero(gananciaDe(v.lineas))}</span>`}</span>
   </button></li>`;
 
 const grupo = ([titulo, ayuda, incluye], ventas) => {
   const suyas = ventas.filter(incluye);
   if (!suyas.length) return "";
-  return `<section class="etapa"><h2>${titulo} <span class="etapa-cuenta">${suyas.length}</span></h2><p class="small muted">${ayuda}</p>
+  return `<section class="etapa"><header class="etapa-cab"><h2>${titulo}</h2><span class="etapa-cuenta">${suyas.length}</span><p class="small">${ayuda}</p></header>
     <ul>${suyas.map(filaVenta).join("")}</ul></section>`;
 };
 
-const sinVentas = (titulo, texto) => `<div class="vacio"><h3>${titulo}</h3><p>${texto}</p><a class="btn" href="/" data-link>Ir a vender</a></div>`;
+const sinVentas = (titulo, texto) => `<div class="vacio">${ICONO_ESPERANDO}<h3>${titulo}</h3><p>${texto}</p><a class="btn" href="/" data-link>Ir a vender</a></div>`;
 
 export function listaVentas(ventas, verTerminadas) {
   const visibles = ventas.filter((v) => estaActiva(v) !== verTerminadas);
@@ -87,7 +88,7 @@ export function detalleVenta(v, { empresa, cancelando }) {
       <section><h3>Productos</h3>
         <ul class="detalle-productos">${v.lineas.map((l) => `<li><span class="venta-foto">${fotoProducto(l.productos || {}, "")}</span>
           <span>${l.cantidad} × ${esc(l.productos?.nombre || "Producto")}</span><strong class="num">${dinero(l.total)}</strong></li>`).join("")}</ul>
-        <p class="total-fila">Cobrar al entregar <strong class="num">${dinero(v.total)}</strong></p>
+        <p class="total-fila cobro">${v.estado === "entregado" ? "Cobrado" : v.estado === "cancelado" ? "Total" : "Cobrar al entregar"} <strong class="num">${dinero(v.total)}</strong></p>
         ${v.estado === "cancelado" ? "" : filaGanancia(dinero(gananciaDe(v.lineas)))}</section>
       <section><h3>${recoge(v) ? "Recoge en punto" : "Entrega a domicilio"}</h3><p>${esc(v.direccion)}</p>
         ${v.guia ? `<p class="muted">Guía ${esc(EMPRESAS[v.empresa_envio])} <strong>${esc(v.guia)}</strong></p>` : ""}</section>

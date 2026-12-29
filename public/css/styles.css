@@ -1,9 +1,9 @@
 /* Bisnea: estilo Apple. Fondo gris claro, superficies blancas, azul solo para acciones; el vidrio está en glass.css. */
 :root {
-  --accion: #1c1917; /* las acciones van en negro; el morado del logo queda solo como detalle */
-  --accion-hover: #000;
-  --accion-claro: #f5f5f4;
-  --morado: #6346e0;
+  --accion: #7055ec; /* un solo color en toda la app: el morado del logo, más suave. Lo demás es gris y blanco */
+  --accion-hover: #5a3fd6;
+  --accion-claro: #f0edfe;
+  --accion-texto: #5a3fd6; /* para textos morados: más oscuro, se lee mejor */
   --tinta: #1d1d1f;
   --gris: #6e6e73;
   --fondo: #fff;
@@ -13,8 +13,8 @@
   --linea-fuerte: #d2d2d7;
   --linea-campo: #86868b; /* 3:1 sobre blanco: borde de campos */
   --foto: #f3f3f5;
-  --ok: #15703a;
-  --ok-fondo: #e3f3e8;
+  --ok: var(--accion-texto);
+  --ok-fondo: var(--accion-claro);
   --aviso: #8a4b08;
   --aviso-fondo: #fdf0dc;
   --error: #b3261e;
@@ -31,7 +31,7 @@ body {
   margin: 0; min-height: 100dvh; background: var(--pagina); color: var(--tinta);
   font-family: var(--fuente); font-size: 16px; line-height: 1.5; letter-spacing: -.01em;
 }
-a { color: var(--accion); text-decoration: none; }
+a { color: var(--accion-texto); text-decoration: none; }
 h1, h2, h3, h4 { margin: 0 0 .4rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
 h1 { font-size: 1.5rem; }
 h2 { font-size: 1.25rem; }
@@ -40,7 +40,7 @@ h3 { font-size: 1rem; }
 .solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .muted { color: var(--gris); }
 .small { font-size: .85rem; }
-.acento { color: var(--accion); }
+.acento { color: var(--accion-texto); }
 .fila { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; }
 .entre { justify-content: space-between; }
 .num { font-variant-numeric: tabular-nums; }
@@ -63,8 +63,7 @@ main { max-width: 1360px; margin: 0 auto; padding: 1rem max(1rem, env(safe-area-
 .btn:active:not(:disabled) { background: var(--accion-hover); border-color: var(--accion-hover); color: #fff; }
 .btn-small { padding: 0 1rem; font-size: .9rem; }
 .btn-ghost { background: transparent; color: var(--tinta); border-color: var(--linea-fuerte); }
-.btn-linea { background: transparent; color: var(--accion); border-color: var(--accion); }
-.btn-wa { background: #1a7f43; border-color: #1a7f43; color: #fff; }
+.btn-linea { background: transparent; color: var(--accion-texto); border-color: var(--accion); }
 .btn-grande { width: 100%; }
 .icono-btn { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: var(--radio); background: transparent; color: var(--tinta); font: inherit; font-size: 1.25rem; cursor: pointer; transition: background-color var(--rapido); }
 .icono-btn svg { width: 18px; height: 18px; }
@@ -279,7 +278,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   .btn:hover { background: var(--accion-hover); border-color: var(--accion-hover); text-decoration: none; }
   .btn-ghost:hover { background: var(--suave); border-color: var(--linea-fuerte); }
   .btn-linea:hover { background: var(--accion); color: #fff; }
-  .btn-wa:hover { background: #15693a; border-color: #15693a; }
   .icono-btn:hover { background: var(--suave); }
   .tabs button:hover { border-color: var(--linea-fuerte); }
   .cat:hover { border-color: var(--linea-fuerte); }

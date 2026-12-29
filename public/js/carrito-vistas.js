@@ -42,7 +42,7 @@ export const linea = ({ producto, cantidad, subtotal }) => `
 export const vacio = () => `
   ${cabecera("Vender")}
   <div class="vacio panel-vacio"><h3>Todavía no hay productos</h3><p>Elegí del catálogo lo que quiere tu cliente.</p>
-    <button type="button" class="btn" data-cerrar>Ver productos</button></div>`;
+    <button type="button" class="btn" data-cerrar data-ver-productos>Ver productos</button></div>`;
 
 export const listaCarrito = (lineas, totalTexto, gananciaTexto) => `
   ${cabecera("Vender")}

@@ -1,8 +1,9 @@
+import { pantallaCargando, ocupar } from "./indicadores.js";
 import { supabase } from "./supabase.js";
 import { esc, dinero, toast, mensajeError, whatsappInternacional } from "./ui.js";
 import { agruparCompras } from "./compras.js";
 import { abrirDialogo } from "./dialogo.js";
-import { confirmarEnVerde } from "./animaciones.js";
+import { confirmarEnGrande } from "./animaciones.js";
 import { desplegar } from "./transiciones.js";
 import { EMPRESAS, listaVentas, detalleVenta } from "./ventas-vistas.js";
 
@@ -30,7 +31,7 @@ function linkConfirmacion(tienda, v) {
 }
 
 export async function renderVentas(vista, tienda) {
-  vista.innerHTML = `<p class="vacio">Cargando ventas…</p>`;
+  vista.innerHTML = pantallaCargando("Cargando ventas…");
   let ventas;
   try {
     ventas = await cargar(tienda.id);
@@ -74,9 +75,9 @@ export async function renderVentas(vista, tienda) {
     repintar();
 
     const ejecutar = async (boton, peticion, alTerminar) => {
-      boton.disabled = true;
+      const liberar = ocupar(boton, "Guardando");
       const { data, error } = await peticion;
-      if (error) { boton.disabled = false; return toast(mensajeError(error), "error"); }
+      if (error) { liberar(); return toast(mensajeError(error), "error"); }
       alTerminar(data);
       await recargar();
     };
@@ -95,7 +96,7 @@ export async function renderVentas(vista, tienda) {
         case "confirmado": return ejecutar(boton, cambiarEstado("confirmado"), () => toast("Venta confirmada"));
         case "despachar":
           return ejecutar(boton, supabase.rpc("enviar_pedido", { p_pedido: v.id, p_empresa: detalle.empresa }), (d) => toast(`Guía ${EMPRESAS[d.empresa]} ${d.guia}`));
-        case "entregado": return ejecutar(boton, cambiarEstado("entregado"), () => confirmarEnVerde(boton, {
+        case "entregado": return ejecutar(boton, cambiarEstado("entregado"), () => confirmarEnGrande(boton, {
           monto: dinero(v.total), texto: `Entregada a ${v.cliente_nombre}`, alCubrir: cerrar,
         }));
         case "preguntar-cancelar": detalle = { ...detalle, cancelando: true }; return repintar();

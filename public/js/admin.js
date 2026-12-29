@@ -1,3 +1,4 @@
+import { pantallaCargando } from "./indicadores.js";
 import { supabase } from "./supabase.js";
 import { esc, toast, mensajeError } from "./ui.js";
 import { renderGestion } from "./admin-gestion.js";
@@ -65,7 +66,7 @@ function renderEntrada(app) {
 }
 
 export async function renderAdmin(app) {
-  app.innerHTML = `<p class="vacio">Cargando administración…</p>`;
+  app.innerHTML = pantallaCargando("Cargando administración…");
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) {
     renderEntrada(app);

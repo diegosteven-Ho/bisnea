@@ -1,4 +1,7 @@
+import { ICONO_BUSCANDO } from "./indicadores.js";
 import { esc, dinero, fotoProducto, precioPublico } from "./ui.js";
+import { aparecer } from "./transiciones.js";
+import { esqueletoPortada } from "./portada.js";
 import { ORDENES } from "./catalogo-filtros.js";
 import { ICONO_BUSCAR, ICONO_CERRAR, ICONO_CHECK } from "./iconos.js";
 
@@ -11,7 +14,7 @@ export const menuCatalogo = ({ vendedor, esAdmin, orden }) => `
   <p class="menu-titulo separado" id="menu-orden">Ordenar por</p>
   <div role="group" aria-labelledby="menu-orden">${ORDENES.map((o) => `
     <button type="button" data-orden="${o.clave}" aria-pressed="${o.clave === orden}">${o.texto}${o.clave === orden ? ICONO_CHECK : ""}</button>`).join("")}</div>
-  <button type="button" class="separado" data-salir>Salir</button>`;
+  ${vendedor ? "" : `<button type="button" class="separado" data-salir>Salir</button>`}`;
 
 export const botonLupa = (abierta) => `
   <button type="button" class="boton-redondo" data-lupa aria-label="Buscar" aria-expanded="${abierta}" aria-controls="busqueda-slot">${ICONO_BUSCAR}</button>`;
@@ -28,17 +31,9 @@ export const botonCarrito = (unidades) => `
     Vender${unidades ? `<span class="carrito-cuenta" aria-hidden="true">${unidades}</span>` : ""}
   </button>`;
 
-export function categorias(lista, actual) {
-  return `<nav class="categorias" aria-label="Categorías">${lista.map((c) => `
-    <button type="button" class="cat" data-grupo="${esc(c.grupo)}" aria-pressed="${c.grupo === actual}">
-      ${esc(c.grupo)}
-    </button>`).join("")}</nav>`;
-}
-
 export function cabeceraResultados({ grupo, busqueda, cantidad }) {
   const titulo = busqueda.trim() ? `Resultados para “${esc(busqueda.trim())}”` : esc(grupo);
-  // El título solo se ve al buscar; si no, basta con el conteo.
-  return `<h2 class="${busqueda.trim() ? "" : "solo-lectores"}">${titulo}</h2><p>${cantidad} ${cantidad === 1 ? "producto" : "productos"}</p>`;
+  return `<h2>${titulo}</h2><p>${cantidad} ${cantidad === 1 ? "producto" : "productos"}</p>`;
 }
 
 /** Contenido del botón redondo: "+" o cuántas unidades ya están en la venta. */
@@ -50,33 +45,57 @@ export const marcaCarrito = (boton, unidades) => {
 
 const MAX_PUNTOS = 4;
 
-/** Puntitos con los colores del modelo, en una cápsula de vidrio sobre la foto. */
-const puntosColor = (colores) => `
-  <span class="chip-vidrio" aria-label="${colores.length} colores">${colores.slice(0, MAX_PUNTOS).map((c) =>
-    `<i style="background:linear-gradient(135deg, ${c.principal} 50%, ${c.secundario} 50%)"></i>`).join("")}${
-    colores.length > MAX_PUNTOS ? `<b>+${colores.length - MAX_PUNTOS}</b>` : ""}</span>`;
+/** Los primeros colores del modelo; si el que se muestra no está entre ellos, ocupa el último lugar. */
+function coloresALaVista(colores, elegidoId) {
+  const primeros = colores.slice(0, MAX_PUNTOS);
+  if (primeros.some((c) => c.producto.id === elegidoId)) return primeros;
+  return [...primeros.slice(0, -1), colores.find((c) => c.producto.id === elegidoId)];
+}
 
-/** `modelo`: variantes del producto (o null). */
+/** Colores del modelo sobre la foto: al tocar uno, la tarjeta cambia. "+N" abre la ficha con todos. */
+const puntosColor = (colores, elegidoId) => `
+  <div class="chip-vidrio" role="group" aria-label="Colores">${coloresALaVista(colores, elegidoId).map((c) => `
+    <button type="button" data-color-tarjeta="${esc(c.producto.id)}" aria-pressed="${c.producto.id === elegidoId}" aria-label="${esc(c.etiqueta)}"><i
+      style="background:linear-gradient(135deg, ${c.principal} 50%, ${c.secundario} 50%)"></i></button>`).join("")}${
+    colores.length > MAX_PUNTOS ? `<b>+${colores.length - MAX_PUNTOS}</b>` : ""}</div>`;
+
+const etiquetaDe = (p, modelo) => modelo.colores.find((c) => c.producto.id === p.id).etiqueta;
+
+/** `modelo`: variantes del producto (o null). `unidades`: las que ya están en la venta, de cualquier color. */
 export const tarjeta = (p, modelo = null, unidades = 0) => `
   <article class="producto">
     <div class="foto">
       ${fotoProducto(p, "")}
-      ${modelo ? puntosColor(modelo.colores) : ""}
-      <span class="precio">${dinero(precioPublico(p))}</span>
+      ${modelo ? puntosColor(modelo.colores, p.id) : ""}
+    </div>
+    <h3>${esc(modelo?.nombre ?? p.nombre)}</h3>
+    ${modelo ? `<p class="producto-tipo">${esc(etiquetaDe(p, modelo))}</p>` : ""}
+    <div class="producto-pie">
+      <span><span class="precio">${dinero(precioPublico(p))}</span><span class="producto-gana">Ganás ${dinero(p.comision)}</span></span>
       <button type="button" class="btn-pedir ${unidades ? "en-carrito" : ""}" data-producto="${esc(p.id)}" data-nombre="${esc(p.nombre)}" aria-haspopup="dialog"
         aria-label="Ver ${esc(p.nombre)}${unidades ? `, ${unidades} en esta venta` : ""}">${unidades || "+"}</button>
     </div>
-    <h3>${esc(p.nombre)}</h3>
-    <p class="producto-gana">Ganás ${dinero(p.comision)}</p>
   </article>`;
+
+/** Pone otro color en una tarjeta ya pintada, sin redibujarla: conserva el foco y los puntitos. */
+export function cambiarColor(tarjetaEl, p, modelo) {
+  const foto = document.createRange().createContextualFragment(fotoProducto(p, "")).firstElementChild;
+  tarjetaEl.querySelector(".foto").firstElementChild.replaceWith(foto);
+  aparecer(foto);
+  tarjetaEl.querySelector(".precio").textContent = dinero(precioPublico(p));
+  tarjetaEl.querySelector(".producto-tipo").textContent = etiquetaDe(p, modelo);
+  tarjetaEl.querySelector(".producto-gana").textContent = `Ganás ${dinero(p.comision)}`;
+  tarjetaEl.querySelectorAll("[data-color-tarjeta]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.colorTarjeta === p.id)));
+  Object.assign(tarjetaEl.querySelector("[data-producto]").dataset, { producto: p.id, nombre: p.nombre });
+}
 
 export function sinResultados({ busqueda }) {
   const que = busqueda.trim() ? `No encontramos “${esc(busqueda.trim())}”.` : "No hay productos en esta categoría.";
-  return `<div class="vacio"><h3>Sin resultados</h3><p>${que}</p><button type="button" class="btn btn-ghost" data-limpiar>Limpiar búsqueda</button></div>`;
+  return `<div class="vacio">${ICONO_BUSCANDO}<h3>Sin resultados</h3><p>${que}</p><button type="button" class="btn btn-ghost" data-limpiar>Limpiar búsqueda</button></div>`;
 }
 
 export const esqueleto = () => `
   <p class="solo-lectores" role="status">Cargando catálogo</p>
-  <div class="categorias" aria-hidden="true">${Array.from({ length: 4 }, () => `<span class="cat cat-esqueleto"></span>`).join("")}</div>
+${esqueletoPortada(4)}
   <section class="grid" aria-hidden="true">${Array.from({ length: 8 }, () => `
     <div class="producto esqueleto"><div class="foto"></div><div class="linea"></div><div class="linea corta"></div></div>`).join("")}</section>`;

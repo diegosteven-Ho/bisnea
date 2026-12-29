@@ -1,3 +1,4 @@
+import { ocupar } from "./indicadores.js";
 import { supabase } from "./supabase.js";
 import { esc, mensajeError } from "./ui.js";
 import { vaciar } from "./carrito.js";
@@ -65,11 +66,11 @@ export function renderAuth(app, alEntrar) {
       e.preventDefault();
       const { email, password } = Object.fromEntries(new FormData(e.target));
       const boton = e.target.querySelector("button");
-      boton.disabled = true;
+      const liberar = ocupar(boton, registro ? "Creando cuenta" : "Entrando");
       const { error } = registro
         ? await supabase.auth.signUp({ email, password })
         : await supabase.auth.signInWithPassword({ email, password });
-      boton.disabled = false;
+      liberar();
       if (error) {
         app.querySelector("#error-auth").textContent = mensajeError(error);
         return;

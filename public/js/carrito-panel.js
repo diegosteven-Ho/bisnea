@@ -1,3 +1,4 @@
+import { rodarMonto } from "./indicadores.js";
 import { abrirDialogo } from "./dialogo.js";
 import { leerCarrito, cambiarCantidad, quitar, detallar, total, ganancia, MAX_CANTIDAD } from "./carrito.js";
 import { dinero } from "./ui.js";
@@ -7,19 +8,29 @@ import { deslizarPaso } from "./transiciones.js";
 
 // Panel de la venta: lateral en escritorio y hoja completa en móvil.
 
-export function abrirCarrito(productos, vendedor) {
+/** `alTerminar` recibe si se registró la venta y si se pidió volver a los productos. */
+export function abrirCarrito(productos, vendedor, alTerminar) {
   let paso = "carrito";
+  let verProductos = false;
   const { fondo, panel, cerrar } = abrirDialogo({
     clase: "modal-lado",
     html: `<div class="card carrito-panel" role="dialog" aria-modal="true" aria-labelledby="titulo-carrito" tabindex="-1"><div class="paso" id="paso"></div><p class="solo-lectores" role="status" id="anuncio-carrito"></p></div>`,
-    alCerrar: () => window.removeEventListener("carrito:cambio", alCambiar),
+    alCerrar: () => {
+      window.removeEventListener("carrito:cambio", alCambiar);
+      alTerminar?.({ vendida: paso === "confirmado", verProductos });
+    },
   });
   const contenedor = fondo.querySelector("#paso");
   const lineas = () => detallar(leerCarrito(), productos);
 
+  const montoTotal = () => contenedor.querySelector(".panel-pie .total-fila strong");
+  let totalAnterior = "";
   function pintarCarrito(enfocar) {
     const actuales = lineas();
     contenedor.innerHTML = actuales.length ? listaCarrito(actuales, dinero(total(actuales)), vendedor ? dinero(ganancia(actuales)) : "") : vacio();
+    const totalNuevo = actuales.length ? dinero(total(actuales)) : "";
+    if (montoTotal()) rodarMonto(montoTotal(), totalNuevo, totalAnterior);
+    totalAnterior = totalNuevo;
     const destino = enfocar ? contenedor.querySelector(enfocar) : contenedor.querySelector("#titulo-carrito");
     (destino && !destino.disabled ? destino : contenedor.querySelector("#titulo-carrito")).focus();
   }
@@ -44,6 +55,7 @@ export function abrirCarrito(productos, vendedor) {
 
   const cantidadDe = (id) => leerCarrito().find((i) => i.id === id)?.cantidad ?? 0;
   contenedor.addEventListener("click", (e) => {
+    if (e.target.closest("[data-ver-productos]")) verProductos = true; // el diálogo se cierra solo
     const menos = e.target.closest("[data-menos]");
     const mas = e.target.closest("[data-mas]");
     const quitarBtn = e.target.closest("[data-quitar]");
