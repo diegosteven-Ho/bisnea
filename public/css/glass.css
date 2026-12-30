@@ -279,9 +279,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, .buscador inp
 }
 @media (prefers-reduced-motion: reduce) { .producto .foto img { transition: none; } }
 
-/* Descripción en la ficha */
-.ficha-desc { max-width: 36ch; margin: .5rem auto 0; color: #57534e; font-size: .9rem; line-height: 1.45; text-wrap: pretty; }
-
 /* Botón para agregar a la venta: morado; al tocarlo se llena de un morado más oscuro, gira la perilla,
    y se encoge a una píldora "Agregado ✓" con un anillo que se expande. */
 .btn-agregar {
@@ -329,14 +326,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, .buscador inp
 .btn-agregar.agregando, .btn-agregar.agregado { background-color: var(--lleno); }
 .btn-agregar.agregando { transition-delay: 0s, 0s, 0s, .45s; }
 
-/* Ficha única para todos los productos: título más compacto y muestras de color a la derecha */
-.ficha-titulo { padding: .35rem 1.25rem 0; }
-.ficha-titulo h2 { font-size: clamp(1.3rem, 6vw, 1.6rem); line-height: 1.15; }
-.ficha-titulo p { margin-top: .2rem; font-size: .92rem; }
-.ficha-titulo .ficha-color { color: var(--gris); }
-.con-colores .ficha-foto { width: 68%; }
-.con-colores .muestras { right: .75rem; top: 50%; max-height: calc(100% - 1rem); }
-
 /* Botón de agregar: más bajo y angosto */
 .btn-agregar { max-width: 280px; min-height: 48px; font-size: .95rem; box-shadow: 0 4px 14px rgba(0, 0, 0, .16); }
 .btn-agregar svg { width: 18px; height: 18px; }
@@ -345,7 +334,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, .buscador inp
 .ba-giro { inset: 9px; border-width: 2px; }
 .btn-agregar.agregando { padding-right: 54px; }
 .btn-agregar.agregado { width: 172px; padding: 0 54px 0 1.1rem; }
-@media (min-width: 641px) { .con-colores .muestras { right: 1.25rem; } }
 
 /* Sin degradados ni fondos: página blanca y el producto solo, con su sombra */
 :root { --pagina: #fff; --foto: #fff; }
@@ -370,8 +358,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, .buscador inp
 .gana-fila { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 .5rem; color: var(--gana); font-size: .9rem; font-weight: 500; }
 .gana-fila strong { font-size: 1.05rem; }
 .venta-directa .producto-gana, .venta-directa .ficha-precio.gana { display: none; }
-.ficha-datos { display: flex; justify-content: center; align-items: end; gap: 2.5rem; }
-.ficha-datos > :first-child, .ficha-datos > :last-child { justify-self: auto; }
 .ficha-precio.gana > span, .ficha-precio.gana strong { color: var(--gana); }
 .ganancias { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin-bottom: .75rem; }
 .ganancias > div { display: grid; align-content: space-between; gap: .1rem; padding: .7rem .9rem; border-radius: 16px; background: var(--piedra); }
@@ -547,7 +533,7 @@ main, .topbar { transition: transform .5s var(--suave-anim); }
 }
 
 /* Confirmación a pantalla completa */
-.confirmacion-total { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 1.5rem; background: var(--accion); color: #fff; text-align: center; }
+.confirmacion-total { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 1.5rem; color: #fff; text-align: center; }
 .confirmacion-total > div { display: grid; justify-items: center; gap: .35rem; }
 .confirmacion-total svg { width: 84px; height: 84px; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .confirmacion-total svg { stroke-width: 3; }
@@ -574,7 +560,7 @@ body:not(.ganancias-a-la-vista) :is(.producto-gana, .ficha-precio.gana, .gana-fi
 .e-fin { background: var(--ok-fondo); color: var(--ok); }
 .cat[aria-pressed="true"] { color: var(--accion-texto); }
 .nav-inferior a[aria-current] { color: var(--accion-texto); }
-.producto .btn-pedir.en-carrito, .ficha-cantidad .stepper input { background: var(--accion); }
+.producto .btn-pedir.en-carrito { background: var(--accion); }
 .btn-suave { border-color: transparent; background: var(--accion-claro); color: var(--accion-texto); }
 @media (hover: hover) { .btn-suave:hover:not(:disabled) { border-color: transparent; background: #e4defd; color: var(--accion-hover); } }
 
@@ -601,11 +587,6 @@ body:not(.ganancias-a-la-vista) :is(.producto-gana, .ficha-precio.gana, .gana-fi
 .pdf-fila:first-child { border-top: 0; }
 .perfil-salir { margin-top: 1.5rem; }
 .ganancias-a-la-vista [data-ganancias] { background: var(--accion-claro); color: var(--accion-texto); }
-
-/* Ficha limpia: sin "Ver venta" y con la descripción abajo, sobre el precio */
-.limpia .ficha-datos { flex-wrap: wrap; row-gap: .75rem; }
-.limpia .ficha-desc { flex: 1 0 100%; max-width: none; margin: 0; text-align: center; }
-@media (max-width: 640px) { .limpia .ficha-titulo { margin-top: -46px; padding-inline: 4.75rem; } }
 
 /* Iconos de estado: anillo y punto (indicadores.js) */
 .ind { flex: none; width: 22px; height: 22px; overflow: visible; }

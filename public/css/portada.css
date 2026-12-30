@@ -49,3 +49,8 @@ span.seccion .seccion-foto { background: var(--piedra); }
 /* Lupa abierta en morado, y barra de abajo menos transparente para que no se ensucie con las fotos */
 .boton-redondo[data-lupa][aria-expanded="true"], .boton-redondo[data-lupa][aria-expanded="true"]:hover { background: var(--accion); color: #fff; }
 .nav-inferior { background: rgba(255, 255, 255, .82); }
+
+/* El borde de arriba: el mismo blanco de la página, también al jalar más allá del inicio. */
+html { background: var(--pagina); color-scheme: light; }
+/* En computadora la página no rebota; en el teléfono se conserva jalar para recargar. */
+@media (hover: hover) and (pointer: fine) { html, body { overscroll-behavior-y: none; } }

@@ -3,7 +3,7 @@ import { ICONO_CHECK } from "./iconos.js";
 import { stepper } from "./carrito-vistas.js";
 import { describir } from "./descripciones.js";
 
-// Plantillas de la ficha: "clasica" para productos únicos y "colores" para un modelo con variantes.
+// Plantilla de la ficha: para productos únicos y para modelos con varios colores.
 
 const cabeceraFicha = (limpia) => `
   <header class="ficha-cab">
@@ -26,24 +26,26 @@ const botonAgregar = `
 
 const cantidad = stepper({ cantidad: 1, etiqueta: "Cantidad", id: "cantidad-ficha" });
 
-// Una sola ficha para todos: título arriba, producto en grande, cantidad a la izquierda, precio y botón abajo.
-// Si el modelo viene en varios colores, las muestras van a la derecha y el subtítulo dice el color elegido.
+// Una sola ficha para todos, de arriba abajo: título, producto, colores, descripción, precio con cantidad y botón.
+// En computadora el producto va a la izquierda y lo demás, en el mismo orden, a la derecha.
 const ficha = ({ producto, titulo, subtitulo, muestras = "", limpia = false }) => `
-  <div class="ficha-card clasica${muestras ? " con-colores" : ""}${limpia ? " limpia" : ""}" role="dialog" aria-modal="true" aria-labelledby="titulo-ficha" tabindex="-1">
+  <div class="ficha-card${limpia ? " limpia" : ""}" role="dialog" aria-modal="true" aria-labelledby="titulo-ficha" tabindex="-1">
     ${cabeceraFicha(limpia)}
-    <div class="ficha-titulo"><h2 id="titulo-ficha">${esc(titulo)}</h2>${subtitulo}${limpia ? "" : descripcion(producto)}</div>
+    <div class="ficha-titulo"><h2 id="titulo-ficha">${esc(titulo)}</h2>${subtitulo}</div>
     <div class="escenario">
-      <div class="ficha-cantidad"><span aria-hidden="true">Cantidad</span>${cantidad}</div>
       <div class="ficha-foto">${fotoProducto(producto)}</div>
-      ${muestras}
       ${producto.imagen_url ? `<button type="button" class="btn btn-ghost btn-small boton-3d" data-3d aria-pressed="false">Ver en 3D</button>` : ""}
     </div>
-    <div class="ficha-datos">
-      ${limpia ? descripcion(producto) : ""}
-      <p class="ficha-precio"><span>Precio</span><strong id="precio-ficha">${dinero(precioPublico(producto))}</strong></p>
-      <p class="ficha-precio gana"><span>Ganás</span><strong id="gana-ficha">${dinero(producto.comision)}</strong></p>
+    <div class="ficha-info">
+      ${muestras}
+      ${descripcion(producto)}
+      <div class="ficha-datos">
+        <p class="ficha-precio"><span>Precio</span><strong id="precio-ficha">${dinero(precioPublico(producto))}</strong></p>
+        <p class="ficha-precio gana"><span>Ganás</span><strong id="gana-ficha">${dinero(producto.comision)}</strong></p>
+        ${cantidad}
+      </div>
+      ${botonAgregar}
     </div>
-    <div class="ficha-accion">${botonAgregar}</div>
   </div>`;
 
 export const fichaClasica = ({ producto }) =>

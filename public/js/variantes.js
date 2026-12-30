@@ -1,6 +1,6 @@
 // Modelos que existen en varios colores. La clave es el nombre del archivo de la foto del producto.
 // Cada color: [archivo, etiqueta, color principal, color secundario].
-// `fichaLimpia`: la ficha va sin el botón "Ver venta" y con la descripción abajo.
+// `fichaLimpia`: la ficha va sin el botón "Ver venta".
 
 const MODELOS = [
   { nombre: "Tenis clásicos", colores: [

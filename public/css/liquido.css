@@ -1,0 +1,17 @@
+/* Líquido: hoja de la venta, confirmación y entrada a la cuenta (js/liquido.js) */
+.liquido { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cubierta { position: fixed; inset: 0; z-index: 90; }
+
+.confirmacion-total > div { position: relative; transition: opacity .16s ease; }
+.confirmacion-total.saliendo > div { opacity: 0; }
+
+.modal.con-liquido .card, .modal.con-liquido.saliendo .card { animation: none; }
+.modal.con-liquido.saliendo { animation-duration: .5s; }
+.con-liquido .card > .paso { position: relative; }
+/* Mientras se llena, el fondo de la hoja es el propio líquido. */
+.con-liquido .card.llenando { background: none; box-shadow: none; }
+.con-liquido .card.llenando > .paso { animation: entra-en-liquido .3s var(--suave-anim) .36s backwards; }
+.con-liquido .card.llenando .vacio { background: none; box-shadow: none; }
+.con-liquido .card.vaciando > .paso { animation: sale-del-liquido .16s ease forwards; }
+@keyframes entra-en-liquido { from { opacity: 0; transform: translateX(-28px); } }
+@keyframes sale-del-liquido { to { opacity: 0; transform: translateX(-16px); } }

@@ -8,12 +8,13 @@ import { deslizarPaso } from "./transiciones.js";
 
 // Panel de la venta: lateral en escritorio y hoja completa en móvil.
 
-/** `alTerminar` recibe si se registró la venta y si se pidió volver a los productos. */
-export function abrirCarrito(productos, vendedor, alTerminar) {
+/** `desde` es el botón del que sale la hoja. `alTerminar` recibe si se registró la venta y si se pidió volver a los productos. */
+export function abrirCarrito(productos, vendedor, { alTerminar, desde } = {}) {
   let paso = "carrito";
   let verProductos = false;
   const { fondo, panel, cerrar } = abrirDialogo({
     clase: "modal-lado",
+    desde,
     html: `<div class="card carrito-panel" role="dialog" aria-modal="true" aria-labelledby="titulo-carrito" tabindex="-1"><div class="paso" id="paso"></div><p class="solo-lectores" role="status" id="anuncio-carrito"></p></div>`,
     alCerrar: () => {
       window.removeEventListener("carrito:cambio", alCambiar);

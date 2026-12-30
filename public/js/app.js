@@ -107,10 +107,13 @@ async function abrirVenta(boton) {
     if (hayDialogoAbierto()) return;
     boton.disabled = false; // antes de abrir: al cerrar, el foco vuelve a este botón
     boton.focus({ preventScroll: true });
-    abrirCarrito(productos, accesoAprobado.vendedor, ({ vendida, verProductos }) => {
-      if (location.pathname === "/") return;
-      if (verProductos) navegar("/");
-      else if (vendida) router(); // Ventas y Billetera ya cambiaron
+    abrirCarrito(productos, accesoAprobado.vendedor, {
+      desde: boton,
+      alTerminar: ({ vendida, verProductos }) => {
+        if (location.pathname === "/") return;
+        if (verProductos) navegar("/");
+        else if (vendida) router(); // Ventas y Billetera ya cambiaron
+      },
     });
   } catch (error) {
     toast(mensajeError(error), "error");

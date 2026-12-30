@@ -2,6 +2,7 @@
 
 import { ocultarToast } from "./ui.js";
 import { SIN_MOVIMIENTO } from "./transiciones.js";
+import { llenarHoja } from "./animaciones.js";
 
 const FOCALIZABLES = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
@@ -19,17 +20,19 @@ function encogerFondo(encoger) {
   document.documentElement.classList.toggle("hoja-abierta", encoger);
 }
 
-/** `html` debe incluir un elemento [role="dialog"] con tabindex="-1". */
-export function abrirDialogo({ clase = "", html, alCerrar }) {
+/** `html` debe incluir un elemento [role="dialog"] con tabindex="-1". Con `desde`, la hoja se llena desde ese botón. */
+export function abrirDialogo({ clase = "", html, alCerrar, desde = null }) {
   ocultarToast(); // un aviso anterior taparía el título de la hoja
   const origen = document.activeElement;
   const fondo = document.createElement("div");
-  fondo.className = `modal ${clase}`.trim();
+  const conLiquido = Boolean(desde) && !SIN_MOVIMIENTO;
+  fondo.className = `modal ${clase} ${conLiquido ? "con-liquido" : ""}`.trim();
   fondo.innerHTML = html;
   document.body.append(fondo);
   const desbordePrevio = document.body.style.overflow;
   document.body.style.overflow = "hidden";
   const panel = fondo.querySelector('[role="dialog"]');
+  const vaciar = conLiquido ? llenarHoja(panel, desde) : null;
   let abierto = true;
   let cerrando = false;
   // El botón Atrás del teléfono cierra la hoja: se agrega una entrada al historial mientras está abierta.
@@ -52,7 +55,8 @@ export function abrirDialogo({ clase = "", html, alCerrar }) {
     setTimeout(() => { abiertos -= 1; });
     fondo.inert = true;
     fondo.classList.add("saliendo");
-    setTimeout(() => fondo.remove(), SIN_MOVIMIENTO ? 0 : SALIDA_MS);
+    const salida = vaciar ? vaciar() : SALIDA_MS;
+    setTimeout(() => fondo.remove(), SIN_MOVIMIENTO ? 0 : salida);
     encogerFondo(false);
     document.body.style.overflow = desbordePrevio;
     if (origen?.isConnected) origen.focus();
