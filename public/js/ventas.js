@@ -1,6 +1,6 @@
 import { pantallaCargando, ocupar } from "./indicadores.js";
 import { supabase } from "./supabase.js";
-import { esc, dinero, toast, mensajeError, whatsappInternacional } from "./ui.js";
+import { esc, dinero, toast, mensajeError } from "./ui.js";
 import { agruparCompras } from "./compras.js";
 import { abrirDialogo } from "./dialogo.js";
 import { confirmarEnGrande } from "./animaciones.js";
@@ -17,17 +17,6 @@ async function cargar(tiendaId) {
     .eq("tienda_id", tiendaId).order("created_at", { ascending: false }).order("compra_id").order("id").limit(LIMITE_LINEAS);
   if (error) throw error;
   return agruparCompras(data, LIMITE_LINEAS);
-}
-
-function linkConfirmacion(tienda, v) {
-  const texto = [
-    `¡Hola ${v.cliente_nombre}! Soy ${tienda.nombre}, de Bisnea. Este es tu pedido:`,
-    ...v.lineas.map((l) => `- ${l.cantidad} x ${l.productos?.nombre || "Producto"}`),
-    `Total a pagar al recibir: ${dinero(v.total)}`,
-    v.punto_id ? v.direccion : `Dirección: ${v.direccion}`,
-    "¿Todo correcto?",
-  ].join("\n");
-  return `https://wa.me/${whatsappInternacional(v.cliente_telefono)}?text=${encodeURIComponent(texto)}`;
 }
 
 export async function renderVentas(vista, tienda) {
@@ -90,9 +79,6 @@ export async function renderVentas(vista, tienda) {
       if (!boton) return;
       const v = buscar();
       switch (boton.dataset.accion) {
-        case "confirmar":
-          window.open(linkConfirmacion(tienda, v), "_blank", "noopener");
-          return;
         case "confirmado": return ejecutar(boton, cambiarEstado("confirmado"), () => toast("Venta confirmada"));
         case "despachar":
           return ejecutar(boton, supabase.rpc("enviar_pedido", { p_pedido: v.id, p_empresa: detalle.empresa }), (d) => toast(`Guía ${EMPRESAS[d.empresa]} ${d.guia}`));

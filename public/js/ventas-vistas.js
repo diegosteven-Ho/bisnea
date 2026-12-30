@@ -72,8 +72,8 @@ const elegirEmpresa = (empresa) => `
 
 /** Un solo botón principal por etapa: lo que sigue. */
 function siguientePaso(v) {
-  const boton = (accion, texto, clase = "") => `<button type="button" class="btn btn-grande ${clase}" data-accion="${accion}">${texto}</button>`;
-  if (v.estado === "pendiente") return boton("confirmar", "Confirmar por WhatsApp", "btn-wa") + boton("confirmado", "Ya me confirmó", "btn-ghost");
+  const boton = (accion, texto) => `<button type="button" class="btn btn-grande" data-accion="${accion}">${texto}</button>`;
+  if (v.estado === "pendiente") return boton("confirmado", "Marcar como confirmada");
   if (v.estado === "confirmado" && !recoge(v)) return boton("despachar", "Crear guía de envío");
   return boton("entregado", `Entregada y cobrada · ${dinero(v.total)}`);
 }

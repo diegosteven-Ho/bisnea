@@ -1,6 +1,5 @@
 // Modelos que existen en varios colores. La clave es el nombre del archivo de la foto del producto.
 // Cada color: [archivo, etiqueta, color principal, color secundario].
-// `fichaLimpia`: la ficha va sin el botón "Ver venta".
 
 const MODELOS = [
   { nombre: "Tenis clásicos", colores: [
@@ -40,7 +39,7 @@ const MODELOS = [
     ["zg-065", "Blanco", "#f1f1f1", "#d99a3c"], ["zg-066", "Azul", "#3f63c8", "#8fbfe6"]] },
   { nombre: "Tenis suela rosa", colores: [
     ["zg-061", "Blanco", "#f1f1f1", "#d9b3bd"], ["zg-063", "Estampado", "#1b1b1d", "#d9b3bd"]] },
-  { nombre: "Guayos sintética", fichaLimpia: true, colores: [
+  { nombre: "Guayos sintética", colores: [
     ["zg-085", "Negro charol", "#1b1b1d", "#b8bcc6"], ["zg-086", "Blanco y dorado", "#b7a25e", "#f4f4f4"], ["zg-087", "Rojo y blanco", "#a3202c", "#f4f4f4"]] },
   { nombre: "Gorra clásica", colores: [
     ["zg-111", "Azul rey", "#2a3fc4", "#2a3fc4"], ["zg-112", "Roja", "#c01f31", "#c01f31"], ["zg-113", "Negra", "#1b1b1d", "#1b1b1d"]] },
@@ -66,7 +65,7 @@ export function variantesDe(producto, productos) {
     const encontrado = productos.find((p) => archivoDe(p) === archivo);
     return encontrado ? [{ producto: encontrado, etiqueta, principal, secundario }] : [];
   });
-  return colores.length > 1 ? { nombre: modelo.nombre, colores, fichaLimpia: Boolean(modelo.fichaLimpia) } : null;
+  return colores.length > 1 ? { nombre: modelo.nombre, colores } : null;
 }
 
 /** Una entrada por modelo: `producto` es el primer color de `visibles` y `modelo` trae todos sus colores (null si es único). */

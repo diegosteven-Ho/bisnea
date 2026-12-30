@@ -38,13 +38,13 @@ export function contenidoFicha(producto, modelo) {
 
 // Una sola ficha para todos, de arriba abajo: título, producto, colores, descripción, precio con cantidad y botón.
 // En computadora el producto va a la izquierda y lo demás, en el mismo orden, a la derecha.
-// `conCajas`: los zapatos van dentro de su caja y se pasa de uno a otro deslizando.
-export const ficha = ({ producto, limpia, conCajas }) => `
-  <div class="ficha-card${limpia && !conCajas ? " limpia" : ""}${conCajas ? " con-cajas" : ""}" role="dialog" aria-modal="true" aria-labelledby="titulo-ficha" tabindex="-1">
+// `conCarrusel`: en los zapatos se pasa de uno a otro deslizando la foto.
+export const ficha = ({ producto, conCarrusel }) => `
+  <div class="ficha-card${conCarrusel ? " con-carrusel" : ""}" role="dialog" aria-modal="true" aria-labelledby="titulo-ficha" tabindex="-1">
     ${cabeceraFicha}
     <div class="ficha-titulo"><h2 id="titulo-ficha"></h2><p class="ficha-color" role="status"></p></div>
     <div class="escenario">
-      ${conCajas ? `<div class="cajas" role="group" aria-label="Zapatos"></div>` : ""}
+      ${conCarrusel ? `<div class="carrusel" role="group" aria-label="Zapatos"></div>` : ""}
       <div class="ficha-foto"></div>
       ${producto.imagen_url ? `<button type="button" class="btn btn-ghost btn-small boton-3d" data-3d aria-pressed="false">Ver en 3D</button>` : ""}
     </div>

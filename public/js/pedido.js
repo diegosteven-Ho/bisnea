@@ -2,7 +2,7 @@ import { ocupar } from "./indicadores.js";
 import { confirmarEnGrande } from "./animaciones.js";
 import { supabase } from "./supabase.js";
 import { vaciar, total, ganancia } from "./carrito.js";
-import { esc, dinero, mensajeError, soloDigitos, whatsappInternacional } from "./ui.js";
+import { esc, dinero, mensajeError, soloDigitos } from "./ui.js";
 import { tablaLista } from "./acceso.js";
 import { gananciasVisibles } from "./privacidad.js";
 import { cabecera, filaGanancia } from "./carrito-vistas.js";
@@ -12,18 +12,7 @@ import { cabecera, filaGanancia } from "./carrito-vistas.js";
 
 const METODO = "efectivo";
 
-function mensajeWhatsApp(vendedor, resultado, form) {
-  return [
-    `¡Hola ${form.nombre}! ${vendedor ? `Soy ${vendedor.nombre}, de Bisnea.` : "Te escribimos de Bisnea."} Este es tu pedido:`,
-    ...resultado.productos.map((p) => `- ${p.cantidad} x ${p.nombre} (${dinero(p.subtotal)})`),
-    `Total a pagar al recibir: ${dinero(resultado.total)}`,
-    form.punto ? resultado.direccion : `Dirección: ${form.direccion}`,
-    "¿Todo correcto?",
-  ].join("\n");
-}
-
-function confirmacion(vendedor, resultado, form, gana) {
-  const enlace = `https://wa.me/${whatsappInternacional(form.telefono)}?text=${encodeURIComponent(mensajeWhatsApp(vendedor, resultado, form))}`;
+function confirmacion(resultado, form, gana) {
   return `
     ${cabecera("Venta registrada")}
     <div class="confirmacion">
@@ -31,10 +20,7 @@ function confirmacion(vendedor, resultado, form, gana) {
       <p class="total-fila">Total contra entrega <strong class="num">${dinero(resultado.total)}</strong></p>
       ${filaGanancia(gana)}
       <p class="muted">Confirmala con ${esc(form.nombre)} antes de despachar.</p>
-      <div class="fila">
-        <a class="btn btn-wa" target="_blank" rel="noopener" href="${esc(enlace)}">Confirmar por WhatsApp</a>
-        <button type="button" class="btn btn-ghost" data-cerrar data-ver-productos>Seguir vendiendo</button>
-      </div>
+      <button type="button" class="btn btn-grande" data-cerrar data-ver-productos>Seguir vendiendo</button>
     </div>`;
 }
 
@@ -140,7 +126,7 @@ export function renderPedido(contenedor, { lineas, vendedor, alVolver, alConfirm
       monto: gana && gananciasVisibles() ? `Ganás ${gana}` : dinero(suma),
       texto: `Venta registrada para ${entrega.nombre}`,
       alCubrir: () => {
-        contenedor.innerHTML = confirmacion(vendedor, data, entrega, gana);
+        contenedor.innerHTML = confirmacion(data, entrega, gana);
         contenedor.querySelector("#titulo-carrito").focus();
       },
     });

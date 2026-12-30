@@ -44,8 +44,6 @@
 .muestras button[aria-pressed="true"] span { transform: scale(1.08); box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .25), 0 0 0 2.5px #fff, 0 0 0 4.5px var(--accion); }
 .muestras button:focus-visible { outline: 2px solid var(--accion); outline-offset: -2px; border-radius: 12px; }
 
-/* Sin "Ver venta", el título sube a la altura del botón de volver */
-@media (max-width: 640px) { .limpia .ficha-titulo { margin-top: -46px; padding-inline: 4.75rem; } }
 /* Teléfonos bajos */
 @media (max-height: 700px) and (max-width: 640px) {
   .escenario { min-height: 190px; }
