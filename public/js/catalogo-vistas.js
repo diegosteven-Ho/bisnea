@@ -3,8 +3,7 @@ import { esc, dinero, fotoProducto, precioPublico } from "./ui.js";
 import { aparecer } from "./transiciones.js";
 import { esqueletoCategorias } from "./categorias.js";
 import { ORDENES } from "./catalogo-filtros.js";
-import { ICONO_BUSCAR, ICONO_CERRAR, ICONO_CHECK, ICONO_FAVORITO } from "./iconos.js";
-import { claveFavorito } from "./favoritos.js";
+import { ICONO_BUSCAR, ICONO_CERRAR, ICONO_CHECK } from "./iconos.js";
 
 // Plantillas HTML del catálogo de la tienda.
 
@@ -36,20 +35,15 @@ export const botonCarrito = (unidades) => `
 export const avatar = (vendedor) => `
   <a href="/perfil" class="avatar-perfil" data-link aria-label="Mi perfil">${esc(vendedor.nombre.trim().charAt(0).toUpperCase() || "B")}</a>`;
 
-export const botonFavoritos = (activo) => `
-  <button type="button" class="boton-favoritos" data-favoritos aria-pressed="${activo}" aria-label="Ver solo favoritos">${ICONO_FAVORITO}</button>`;
-
-export function cabeceraResultados({ grupo, busqueda, favoritos, cantidad }) {
-  const lugar = favoritos ? "Favoritos" : esc(grupo);
-  const titulo = busqueda.trim() ? `Resultados para “${esc(busqueda.trim())}”` : lugar;
+export function cabeceraResultados({ grupo, busqueda, cantidad }) {
+  const titulo = busqueda.trim() ? `Resultados para “${esc(busqueda.trim())}”` : esc(grupo);
   return `<h2>${titulo}</h2><p>${cantidad} ${cantidad === 1 ? "producto" : "productos"}</p>`;
 }
 
-/** Contenido del botón redondo: "+" o cuántas unidades ya están en la venta. */
+/** Cuántas unidades del producto ya están en la venta; sin ninguna, no se muestra nada. */
 export const marcaCarrito = (boton, unidades) => {
-  boton.textContent = unidades ? String(unidades) : "+";
+  boton.innerHTML = unidades ? `<span class="en-venta" aria-hidden="true">${unidades}</span>` : "";
   boton.setAttribute("aria-label", `Ver ${boton.dataset.nombre}${unidades ? `, ${unidades} en esta venta` : ""}`);
-  boton.classList.toggle("en-carrito", unidades > 0);
 };
 
 const MAX_PUNTOS = 4;
@@ -71,17 +65,16 @@ const puntosColor = (colores, elegidoId) => `
 const etiquetaDe = (p, modelo) => modelo.colores.find((c) => c.producto.id === p.id).etiqueta;
 
 /** `modelo`: variantes del producto (o null). `unidades`: las que ya están en la venta, de cualquier color. */
-export const tarjeta = (p, modelo = null, { unidades = 0, favorito = false } = {}) => `
+export const tarjeta = (p, modelo = null, unidades = 0) => `
   <article class="producto">
-    <button type="button" class="favorito" data-favorito="${esc(claveFavorito(p, modelo))}" aria-pressed="${favorito}" aria-label="Favorito: ${esc(modelo?.nombre ?? p.nombre)}">${ICONO_FAVORITO}</button>
-    <button type="button" class="btn-pedir ${unidades ? "en-carrito" : ""}" data-producto="${esc(p.id)}" data-nombre="${esc(p.nombre)}" aria-haspopup="dialog"
-      aria-label="Ver ${esc(p.nombre)}${unidades ? `, ${unidades} en esta venta` : ""}">${unidades || "+"}</button>
+    <button type="button" class="abrir-producto" data-producto="${esc(p.id)}" data-nombre="${esc(p.nombre)}" aria-haspopup="dialog"
+      aria-label="Ver ${esc(p.nombre)}${unidades ? `, ${unidades} en esta venta` : ""}">${unidades ? `<span class="en-venta" aria-hidden="true">${unidades}</span>` : ""}</button>
     <div class="foto">${fotoProducto(p, "")}</div>
     <h3>${esc(modelo?.nombre ?? p.nombre)}</h3>
-    ${modelo ? `<p class="producto-tipo">${esc(etiquetaDe(p, modelo))}</p>` : ""}
+    ${modelo ? `<p class="producto-tipo solo-lectores">${esc(etiquetaDe(p, modelo))}</p>` : ""}
     <p class="precio">${dinero(precioPublico(p))}</p>
     <p class="producto-gana">Ganás ${dinero(p.comision)}</p>
-    ${modelo ? puntosColor(modelo.colores, p.id) : ""}
+    <div class="producto-colores">${modelo ? puntosColor(modelo.colores, p.id) : ""}</div>
   </article>`;
 
 /** Pone otro color en una tarjeta ya pintada, sin redibujarla: conserva el foco y los puntitos. */
@@ -96,10 +89,9 @@ export function cambiarColor(tarjetaEl, p, modelo) {
   Object.assign(tarjetaEl.querySelector("[data-producto]").dataset, { producto: p.id, nombre: p.nombre });
 }
 
-export function sinResultados({ busqueda, favoritos }) {
-  const vacia = favoritos ? "Tocá el corazón de un producto para guardarlo aquí." : "No hay productos en esta categoría.";
-  const que = busqueda.trim() ? `No encontramos “${esc(busqueda.trim())}”.` : vacia;
-  return `<div class="vacio">${ICONO_BUSCANDO}<h3>${favoritos && !busqueda.trim() ? "Sin favoritos" : "Sin resultados"}</h3><p>${que}</p><button type="button" class="btn btn-ghost" data-limpiar>${favoritos ? "Ver el catálogo" : "Limpiar búsqueda"}</button></div>`;
+export function sinResultados({ busqueda }) {
+  const que = busqueda.trim() ? `No encontramos “${esc(busqueda.trim())}”.` : "No hay productos en esta categoría.";
+  return `<div class="vacio">${ICONO_BUSCANDO}<h3>Sin resultados</h3><p>${que}</p><button type="button" class="btn btn-ghost" data-limpiar>Limpiar búsqueda</button></div>`;
 }
 
 export const esqueleto = () => `
