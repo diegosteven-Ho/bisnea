@@ -3,13 +3,14 @@ import { abrirFicha } from "./ficha.js";
 import { abrirCarrito } from "./carrito-panel.js";
 import { leerCarrito, contarUnidades, detallar } from "./carrito.js";
 import { variantesDe, agruparModelos } from "./variantes.js";
-import { esc, mensajeError } from "./ui.js";
+import { esc, mensajeError, toast } from "./ui.js";
+import { leerFavoritos, alternarFavorito, claveFavorito } from "./favoritos.js";
 import { agruparCategorias, filtrarProductos, ordenarProductos } from "./catalogo-filtros.js";
 import { categorias } from "./categorias.js";
 import { montarMenu } from "./menu.js";
 import { desplegar } from "./transiciones.js";
 import { salir } from "./acceso.js";
-import { menuCatalogo, botonLupa, marcaCarrito, buscador, botonCarrito, cabeceraResultados, tarjeta, cambiarColor, sinResultados, esqueleto } from "./catalogo-vistas.js";
+import { menuCatalogo, botonLupa, marcaCarrito, buscador, botonCarrito, cabeceraResultados, avatar, botonFavoritos, tarjeta, cambiarColor, sinResultados, esqueleto } from "./catalogo-vistas.js";
 
 // Portada: el catálogo privado, visto por el vendedor.
 
@@ -37,10 +38,10 @@ export async function cargarProductos() {
 const buscadorEl = () => document.getElementById("busqueda-slot");
 const carritoEl = () => document.getElementById("carrito-slot");
 const lupaEl = () => document.getElementById("lupa-slot");
-const menuEl = () => document.getElementById("menu-slot");
+const avatarEl = () => document.getElementById("avatar-slot");
 
 function limpiarCabecera() {
-  [buscadorEl(), carritoEl(), lupaEl()].forEach((el) => { if (el) el.innerHTML = ""; });
+  [buscadorEl(), carritoEl(), lupaEl(), avatarEl()].forEach((el) => { if (el) el.innerHTML = ""; });
   document.querySelector(".topbar")?.classList.remove("compacta");
 }
 
@@ -56,13 +57,15 @@ export async function renderCatalogo(app, { vendedor, esAdmin }) {
   }
 
   const lista = agruparCategorias(productos);
-  let estado = { grupo: lista[0]?.grupo, busqueda: "", orden: "relevancia" };
+  let estado = { grupo: lista[0]?.grupo, busqueda: "", orden: "relevancia", favoritos: false };
+  let guardados = leerFavoritos();
 
   // En la venta directa nadie gana comisión: se ocultan los "Ganás".
   document.body.classList.toggle("venta-directa", !vendedor);
   buscadorEl().innerHTML = buscador("");
   buscadorEl().hidden = true;
   lupaEl().innerHTML = botonLupa(false);
+  avatarEl().innerHTML = vendedor ? avatar(vendedor) : "";
   const campo = buscadorEl().querySelector("#buscar");
   const botonBorrar = buscadorEl().querySelector("[data-borrar-busqueda]");
 
@@ -88,15 +91,16 @@ export async function renderCatalogo(app, { vendedor, esAdmin }) {
 
   app.innerHTML = `
     <h1 class="solo-lectores">Catálogo de Bisnea</h1>
+    <div class="vitrina" hidden></div>
     <div id="categorias">${categorias(lista, productos, estado.grupo)}</div>
-    <div class="resultados" id="resultados"></div>
+    <div class="barra-resultados"><div class="resultados" id="resultados"></div>${botonFavoritos(false)}<div id="menu-catalogo"></div></div>
     <p class="solo-lectores" role="status" id="anuncio"></p>
     <section class="grid" id="productos" aria-label="Productos"></section>`;
 
   // La fila de categorías no se repinta: conserva el foco y su desplazamiento.
   // Al buscar se revisa todo el catálogo, así que ninguna queda marcada.
   const marcarCategoria = () => app.querySelectorAll("[data-grupo]").forEach((b) => {
-    const elegida = !estado.busqueda.trim() && b.dataset.grupo === estado.grupo;
+    const elegida = !estado.favoritos && !estado.busqueda.trim() && b.dataset.grupo === estado.grupo;
     b.setAttribute("aria-pressed", String(elegida));
     if (elegida) b.scrollIntoView({ block: "nearest", inline: "nearest" });
   });
@@ -108,22 +112,28 @@ export async function renderCatalogo(app, { vendedor, esAdmin }) {
       if (el) el.textContent = `${cantidad} ${cantidad === 1 ? "producto" : "productos"}`;
     }, ESPERA_ANUNCIO_MS);
   };
-  const modelosVisibles = () => agruparModelos(ordenarProductos(filtrarProductos(productos, estado), estado.orden), productos);
+  const esFavorito = (producto, modelo) => guardados.has(claveFavorito(producto, modelo));
+  const modelosVisibles = () => {
+    const base = estado.favoritos && !estado.busqueda.trim() ? productos : filtrarProductos(productos, estado);
+    const modelos = agruparModelos(ordenarProductos(base, estado.orden), productos);
+    return estado.favoritos ? modelos.filter(({ producto, modelo }) => esFavorito(producto, modelo)) : modelos;
+  };
   const pintar = () => {
     const visibles = modelosVisibles();
     app.querySelector("#resultados").innerHTML = cabeceraResultados({ ...estado, cantidad: visibles.length });
     const unidadesDe = contadorDeVenta();
     app.querySelector("#productos").innerHTML = visibles.length
-      ? visibles.map(({ producto, modelo }) => tarjeta(producto, modelo, unidadesDe(producto, modelo))).join("")
+      ? visibles.map(({ producto, modelo }) => tarjeta(producto, modelo, { unidades: unidadesDe(producto, modelo), favorito: esFavorito(producto, modelo) })).join("")
       : sinResultados(estado);
     botonBorrar.hidden = !estado.busqueda;
   };
   const cambiar = (cambios) => {
-    const grupoAnterior = estado.grupo;
+    const antes = estado;
     estado = { ...estado, ...cambios };
     pintar();
     marcarCategoria();
-    if (estado.grupo !== grupoAnterior) {
+    app.querySelector("[data-favoritos]").setAttribute("aria-pressed", String(estado.favoritos));
+    if (estado.grupo !== antes.grupo || estado.favoritos !== antes.favoritos) {
       desplegar(app.querySelectorAll("#productos .producto"));
     }
     anunciar(modelosVisibles().length);
@@ -137,17 +147,31 @@ export async function renderCatalogo(app, { vendedor, esAdmin }) {
   botonBorrar.addEventListener("click", alBorrar);
   buscadorEl().querySelector("form").addEventListener("submit", alEnviarBusqueda);
 
-  const desmontarMenu = montarMenu(menuEl(), {
+  const desmontarMenu = montarMenu(app.querySelector("#menu-catalogo"), {
     contenido: () => menuCatalogo({ vendedor, esAdmin, orden: estado.orden }),
     alElegir: (opcion) => {
       if (opcion.matches("[data-orden]")) return cambiar({ orden: opcion.dataset.orden });
       if (opcion.matches("[data-salir]")) salir();
     },
   });
+  const guardarFavorito = (boton) => {
+    try {
+      guardados = alternarFavorito(boton.dataset.favorito);
+    } catch (error) {
+      console.error(error);
+      return toast("Este navegador no deja guardar favoritos.", "error");
+    }
+    if (estado.favoritos) return cambiar({});
+    boton.setAttribute("aria-pressed", String(guardados.has(boton.dataset.favorito)));
+  };
   const alClick = (e) => {
+    const corazon = e.target.closest("[data-favorito]");
+    if (corazon) return guardarFavorito(corazon);
+    if (e.target.closest("[data-favoritos]")) return cambiar({ favoritos: !estado.favoritos });
+    if (e.target.closest("#menu-catalogo")) return;
     const filtro = e.target.closest("[data-grupo]");
-    if (filtro) { campo.value = ""; return cambiar({ grupo: filtro.dataset.grupo, busqueda: "" }); }
-    if (e.target.closest("[data-limpiar]")) { campo.value = ""; return cambiar({ busqueda: "" }); }
+    if (filtro) { campo.value = ""; return cambiar({ grupo: filtro.dataset.grupo, busqueda: "", favoritos: false }); }
+    if (e.target.closest("[data-limpiar]")) { campo.value = ""; return cambiar({ busqueda: "", favoritos: false }); }
     const color = e.target.closest("[data-color-tarjeta]");
     if (color) {
       const elegido = productoDe(color.dataset.colorTarjeta);

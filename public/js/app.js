@@ -9,6 +9,7 @@ import { mostrarOjo, ocultarOjo } from "./privacidad.js";
 import { deslizarPantalla, animarEntrada } from "./transiciones.js";
 import { renderAdmin } from "./admin.js";
 import { resolverAcceso, renderAuth, renderErrorAcceso } from "./acceso.js";
+import { renderBienvenida } from "./bienvenida.js";
 import { renderRegistro, renderEnRevision } from "./registro.js";
 import { hayDialogoAbierto } from "./dialogo.js";
 
@@ -33,6 +34,11 @@ window.addEventListener("scroll", () => {
   requestAnimationFrame(() => { topbar.classList.toggle("compacta", window.scrollY > SCROLL_COMPACTO); cuadroPendiente = false; });
 }, { passive: true });
 
+/** Sin cuenta: la bienvenida y, detrás, la entrada con correo. */
+function renderPuerta(vista) {
+  renderBienvenida(vista, () => renderAuth(vista, { alEntrar: router, alVolver: () => renderPuerta(vista) }));
+}
+
 /** Todo lo que no es admin exige entrar con una cuenta de vendedor. */
 async function renderPrivado(vista, ruta) {
   let acceso;
@@ -41,9 +47,11 @@ async function renderPrivado(vista, ruta) {
   } catch (error) {
     renderErrorAcceso(vista, error);
     return null;
+  } finally {
+    document.body.classList.remove("iniciando");
   }
   const { sesion, vendedor, esAdmin, registro } = acceso;
-  if (!sesion) return renderAuth(vista, router);
+  if (!sesion) return renderPuerta(vista);
   if (!esAdmin && registro === "pendiente") return renderEnRevision(vista, vendedor);
   if (!esAdmin && registro !== "aprobado") return renderRegistro(vista, { sesion, vendedor, rechazado: registro === "rechazado", alEnviar: router });
   accesoAprobado = acceso;
@@ -75,6 +83,7 @@ async function router() {
   // Admin también abre escribiendo /login (o /admin) en el link.
   const esRutaAdmin = ruta.startsWith("/admin") || ruta === "/login";
   if (esRutaAdmin) {
+    document.body.classList.remove("iniciando");
     ocultarBarra();
     ocultarOjo();
   }

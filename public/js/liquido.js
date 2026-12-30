@@ -2,6 +2,8 @@
 // El contorno se calcula en una cuadrícula y se dibuja como una sola figura, sin filtros:
 // los filtros SVG a pantalla completa se traban en iPhone.
 
+import { SIN_MOVIMIENTO } from "./transiciones.js";
+
 const CELDA_PX = 9;
 const MAX_ESCALA = 2;
 // Qué tan lejos empiezan a unirse dos gotas.
@@ -53,23 +55,23 @@ function trazarCelda(ctx, esquinas) {
   ctx.closePath();
 }
 
-function dibujarCapa(ctx, gotas, { ancho, alto }) {
-  const columnas = Math.ceil(ancho / CELDA_PX);
-  const filas = Math.ceil(alto / CELDA_PX);
-  const filaDe = (j) => Float32Array.from({ length: columnas + 1 }, (_, i) => distancia(i * CELDA_PX, j * CELDA_PX, gotas));
+function dibujarCapa(ctx, gotas, { ancho, alto, celda = CELDA_PX }) {
+  const columnas = Math.ceil(ancho / celda);
+  const filas = Math.ceil(alto / celda);
+  const filaDe = (j) => Float32Array.from({ length: columnas + 1 }, (_, i) => distancia(i * celda, j * celda, gotas));
   ctx.beginPath();
   let arriba = filaDe(0);
   for (let j = 0; j < filas; j += 1) {
     const abajo = filaDe(j + 1);
-    const y = j * CELDA_PX;
+    const y = j * celda;
     let desde = -1; // las celdas llenas seguidas se dibujan como un solo rectángulo
     for (let i = 0; i <= columnas; i += 1) {
-      const x = i * CELDA_PX;
+      const x = i * celda;
       const dentro = i < columnas ? [arriba[i], arriba[i + 1], abajo[i + 1], abajo[i]].filter((d) => d < 0).length : 0;
       if (dentro === 4) { if (desde < 0) desde = i; continue; }
-      if (desde >= 0) { ctx.rect(desde * CELDA_PX, y, x - desde * CELDA_PX, CELDA_PX); desde = -1; }
+      if (desde >= 0) { ctx.rect(desde * celda, y, x - desde * celda, celda); desde = -1; }
       if (dentro) {
-        trazarCelda(ctx, [[x, y, arriba[i]], [x + CELDA_PX, y, arriba[i + 1]], [x + CELDA_PX, y + CELDA_PX, abajo[i + 1]], [x, y + CELDA_PX, abajo[i]]]);
+        trazarCelda(ctx, [[x, y, arriba[i]], [x + celda, y, arriba[i + 1]], [x + celda, y + celda, abajo[i + 1]], [x, y + celda, abajo[i]]]);
       }
     }
     arriba = abajo;
@@ -136,4 +138,43 @@ export function crearLiquido(contenedor, { ancho, alto, origen, capas }) {
     }, ms + MARGEN_FRAME_MS);
   });
   return { mover, quitar: () => { turno += 1; lienzo.remove(); } };
+}
+
+// Gota viva de la bienvenida: una gota grande con otras que le asoman por dentro, muy despacio.
+const GOTA = { lado: 280, radio: 84, celda: 4, color: "#7055ec" };
+const SATELITES = [
+  { radio: 52, vuelta: 19000, cerca: 26, lejos: 48, pulso: 9000, inicio: 0.6 },
+  { radio: 44, vuelta: -26000, cerca: 30, lejos: 56, pulso: 7000, inicio: 2.9 },
+  { radio: 58, vuelta: 33000, cerca: 20, lejos: 40, pulso: 11000, inicio: 4.4 },
+];
+
+function gotasVivas(ms) {
+  const centro = GOTA.lado / 2;
+  const chicas = SATELITES.map(({ radio, vuelta, cerca, lejos, pulso, inicio }) => {
+    const angulo = inicio + (ms / vuelta) * Math.PI * 2;
+    const salida = (1 - Math.cos(inicio + (ms / pulso) * Math.PI * 2)) / 2;
+    const largo = cerca + (lejos - cerca) * salida;
+    return { x: centro + Math.cos(angulo) * largo, y: centro + Math.sin(angulo) * largo, r: radio };
+  });
+  return [{ x: centro, y: centro, r: GOTA.radio }, ...chicas];
+}
+
+/** Pone la gota dentro de `contenedor` y la mantiene en movimiento mientras esté en pantalla. */
+export function crearGota(contenedor) {
+  const { lado, color, celda } = GOTA;
+  const lienzo = document.createElement("canvas");
+  const escala = Math.min(3, window.devicePixelRatio || 1);
+  lienzo.setAttribute("aria-hidden", "true");
+  lienzo.width = lado * escala;
+  lienzo.height = lado * escala;
+  contenedor.prepend(lienzo);
+  const ctx = lienzo.getContext("2d");
+  const pintar = (ms) => {
+    ctx.setTransform(escala, 0, 0, escala, 0, 0);
+    ctx.clearRect(0, 0, lado, lado);
+    ctx.fillStyle = color;
+    dibujarCapa(ctx, gotasVivas(ms), { ancho: lado, alto: lado, celda });
+    if (!SIN_MOVIMIENTO && lienzo.isConnected) requestAnimationFrame(pintar);
+  };
+  pintar(performance.now());
 }

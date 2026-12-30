@@ -1,0 +1,62 @@
+/* Cajas de zapatos en 3D (js/cajas.js). Todo se mide con --w, el ancho de la caja. */
+.cajas {
+  --d: calc(var(--w) * .72); --h: calc(var(--w) * .3); --r: calc(var(--w) * .16); --ala: calc(var(--w) * .012);
+  --fuera: #7055ec; --fuera-lado: #5f45d8; --fuera-frente: #6549e2; --dentro: #ece8fc; --dentro-lado: #ddd6f8; --dentro-fondo: #d3caf4; --piso: #e4defa;
+  position: absolute; inset: 0 0 3.25rem; z-index: 1; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.cajas:active { cursor: grabbing; }
+.viendo-3d .cajas { display: none; }
+/* La cámara mira desde arriba y un poco hacia el frente, por eso el punto de fuga queda bajo la caja. */
+.cajas-escena { position: absolute; inset: 0; perspective: calc(var(--w) * 3.2); perspective-origin: 50% calc(50% + var(--w) * .895); }
+.caja, .caja .tapa, .cara, .aleta { position: absolute; transform-style: preserve-3d; }
+.caja { left: 50%; top: calc(50% - var(--w) * .075); width: 1px; height: 1px; will-change: transform; }
+.caja > * { position: absolute; }
+.caja-piso, .caja-sombra, .cara.fondo, .cara.frente { left: calc(var(--w) / -2); width: var(--w); }
+/* El borde abierto de la caja queda en z = 0; el piso, más atrás. */
+.caja-piso { top: 0; height: var(--d); background: var(--piso); transform: translateZ(calc(var(--h) * -1)); box-shadow: inset 0 0 calc(var(--w) * .12) rgba(60, 40, 140, .28); }
+.caja-sombra { top: 0; height: var(--d); transform: translateZ(calc(var(--h) * -1 - 1px)); border-radius: 8px; box-shadow: 0 calc(var(--w) * .1) calc(var(--w) * .16) rgba(40, 28, 90, .3); }
+.cara { background: var(--dentro-lado); }
+.cara::after, .aleta::after { content: ""; position: absolute; inset: 0; transform: translateZ(-.6px); background: var(--fuera-lado); }
+.cara.fondo { top: calc(var(--h) * -1); height: var(--h); background: var(--dentro-fondo); transform-origin: 50% 100%; transform: translateZ(calc(var(--h) * -1)) rotateX(-90deg); }
+.cara.frente { top: var(--d); height: var(--h); transform-origin: 50% 0; transform: translateZ(calc(var(--h) * -1)) rotateX(90deg); }
+.cara.frente::after { background: var(--fuera-frente); }
+.cara.izq, .cara.der { top: 0; width: var(--h); height: var(--d); }
+.cara.izq { left: calc(var(--w) / -2 - var(--h)); transform-origin: 100% 50%; transform: translateZ(calc(var(--h) * -1)) rotateY(90deg); }
+.cara.der { left: calc(var(--w) / 2); transform-origin: 0 50%; transform: translateZ(calc(var(--h) * -1)) rotateY(-90deg); }
+
+/* El par: la misma foto dos veces, una girada, como vienen en la caja */
+.par { left: calc(var(--w) * -.45); width: calc(var(--w) * .9); height: calc(var(--w) * .46); object-fit: contain; pointer-events: none; }
+.par.arriba { top: calc(var(--w) * .005); transform: translateZ(calc(var(--h) * -.8)) rotate(180deg); object-position: 50% 100%; filter: drop-shadow(0 calc(var(--w) * -.015) calc(var(--w) * .02) rgba(40, 28, 90, .35)); }
+.par.abajo { top: calc(var(--w) * .255); transform: translateZ(calc(var(--h) * -.5)); object-position: 50% 100%; filter: drop-shadow(0 calc(var(--w) * .015) calc(var(--w) * .02) rgba(40, 28, 90, .35)); }
+.caja.cerrada .par { visibility: hidden; }
+
+/* Tapa: gira desde el borde de atrás */
+.tapa { left: calc(var(--w) / -2 - var(--ala)); top: calc(var(--ala) * -1); width: calc(var(--w) + var(--ala) * 2); height: calc(var(--d) + var(--ala) * 2); transform-origin: 50% 0; will-change: transform; }
+.tapa > * { position: absolute; }
+.tapa-fuera, .tapa-dentro { inset: 0; }
+.tapa-fuera { display: flex; align-items: center; justify-content: center; gap: calc(var(--w) * .04); background: var(--fuera); color: #fff; font-style: normal; transform: translateZ(1.2px); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.tapa-fuera svg { width: calc(var(--w) * .2); overflow: visible; fill: none; stroke: currentColor; stroke-width: 13; stroke-linecap: round; stroke-linejoin: round; }
+.tapa-fuera b { font-size: calc(var(--w) * .13); font-weight: 600; letter-spacing: -.04em; }
+.tapa-dentro { background: var(--dentro); transform: translateZ(.6px); }
+.aleta { background: var(--fuera); }
+.aleta::after { background: var(--dentro-lado); }
+.aleta.frente { left: 0; top: 100%; width: 100%; height: var(--r); transform-origin: 50% 0; transform: rotateX(-90deg); }
+.aleta.izq, .aleta.der { top: 0; width: var(--r); height: 100%; background: var(--fuera-lado); }
+.aleta.izq { right: 100%; transform-origin: 100% 50%; transform: rotateY(-90deg); }
+.aleta.der { left: 100%; transform-origin: 0 50%; transform: rotateY(90deg); }
+
+/* Flechas: a la vista con ratón; en el teléfono se desliza, pero siguen para teclado y lector */
+.cajas-paso { position: absolute; top: 58%; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .9); box-shadow: 0 2px 10px rgba(0, 0, 0, .12); color: var(--tinta); font: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.cajas-paso.anterior { left: .75rem; }
+.cajas-paso.siguiente { right: .75rem; }
+@media (hover: none), (max-width: 640px) { .cajas-paso:not(:focus-visible) { opacity: 0; pointer-events: none; } }
+
+/* Ficha con cajas: el alto no cambia de un zapato a otro */
+.con-cajas .escenario { min-height: 270px; }
+.con-cajas .escenario:not(.viendo-3d) .ficha-foto { display: none; }
+.con-cajas .ficha-desc { min-height: 2.9em; }
+.con-cajas .muestras { min-height: 44px; }
+.con-cajas .boton-3d { z-index: 2; }
+@media (max-height: 700px) and (max-width: 640px) { .con-cajas .escenario { min-height: 215px; } }
+.ficha-desc:empty, .ficha-card:not(.con-cajas) .muestras:empty { display: none; }
+@media (min-width: 641px) { .con-cajas .muestras { min-height: 0; } .con-cajas .muestras:empty { display: none; } .cajas { top: 3.5rem; bottom: 4.5rem; } }

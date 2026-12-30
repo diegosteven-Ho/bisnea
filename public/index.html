@@ -3,11 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <title>Bisnea · Catálogo</title>
-  <meta name="description" content="Catálogo privado para vendedores de Bisnea.">
-  <meta property="og:title" content="Bisnea · Catálogo">
-  <meta property="og:description" content="Catálogo privado para vendedores.">
-  <meta property="og:image" content="/img/logo.jpg">
+  <title>Bisnea</title>
+  <meta property="og:title" content="Bisnea">
+  <meta property="og:image" content="https://bisnealo.com/img/logo.jpg">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" type="image/png" href="/favicon.png">
@@ -16,10 +14,14 @@
   <link rel="stylesheet" href="/css/ficha.css">
   <link rel="stylesheet" href="/css/glass.css">
   <link rel="stylesheet" href="/css/portada.css">
+  <link rel="stylesheet" href="/css/vitrina.css">
   <link rel="stylesheet" href="/css/liquido.css">
+  <link rel="stylesheet" href="/css/cajas.css">
+  <link rel="stylesheet" href="/css/bienvenida.css">
 </head>
-<body>
+<body class="iniciando">
   <header class="topbar">
+    <div id="avatar-slot"></div>
     <div class="titulo-pagina"><a href="/" class="brand" data-link><i class="orbe" aria-hidden="true"></i>Bisnea</a></div>
     <div class="acciones"><div id="lupa-slot"></div><div id="carrito-slot"></div><div id="ojo-slot" hidden></div><div id="menu-slot"></div></div>
     <div class="busqueda-slot" id="busqueda-slot"></div>
@@ -27,7 +29,6 @@
   <main id="app"></main>
   <footer class="pie">
     <a href="/" class="brand" data-link><img src="/favicon.png" alt="" width="28" height="28"> Bisnea</a>
-    <span>Catálogo privado para vendedores</span>
   </footer>
   <nav class="nav-inferior" id="barra" aria-label="Secciones" hidden></nav>
   <div id="toast" role="status"></div>

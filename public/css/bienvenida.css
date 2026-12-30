@@ -1,0 +1,55 @@
+/* Bienvenida: lo que ve quien abre el link sin cuenta (js/bienvenida.js) */
+body:has(.bienvenida, .acceso) :is(.topbar, .pie), .iniciando :is(.topbar, .pie) { display: none; }
+main:has(.bienvenida, .acceso) { padding: 0; }
+.bienvenida {
+  display: flex; flex-direction: column; align-items: center; min-height: 100vh; min-height: 100dvh;
+  padding: env(safe-area-inset-top) 1.5rem calc(2.5rem + env(safe-area-inset-bottom)); overflow: hidden;
+}
+.bienvenida-marca { margin: auto; text-align: center; }
+.gota { position: relative; width: 280px; height: 280px; cursor: pointer; animation: nace-gota 1s cubic-bezier(.2, 1.2, .4, 1) backwards; }
+.gota canvas { display: block; width: 100%; height: 100%; }
+.gota svg { position: absolute; inset: 0; width: 98px; margin: auto; overflow: visible; fill: none; stroke: #fff; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+.gota path { stroke-dasharray: 1; animation: traza-gorra 1.5s cubic-bezier(.5, 0, .2, 1) .45s backwards; }
+.gota .sonrisa { stroke: #cfc5fb; animation-duration: .5s; animation-delay: 1.75s; }
+.bienvenida h1 { margin: -.75rem 0 0; font-size: 2rem; font-weight: 600; letter-spacing: -.045em; animation: aparece-suave .8s ease .9s backwards; }
+.bienvenida .btn { width: 100%; max-width: 320px; min-height: 52px; border-radius: var(--redondo); animation: aparece-suave .8s ease 1.3s backwards; }
+@keyframes nace-gota { from { opacity: 0; transform: scale(.4); } }
+@keyframes traza-gorra { from { stroke-dashoffset: 1; opacity: 0; } 5% { opacity: 1; } }
+@keyframes aparece-suave { from { opacity: 0; transform: translateY(8px); } }
+@media (max-height: 480px) { .gota { width: 200px; height: 200px; } .gota svg { width: 70px; } }
+@media (prefers-reduced-motion: reduce) { .gota, .gota path, .bienvenida h1, .bienvenida .btn { animation: none; } }
+
+/* Entrada con correo (js/acceso.js): misma hoja blanca, sin caja */
+.acceso {
+  position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh;
+  padding: calc(4.5rem + env(safe-area-inset-top)) 1.5rem calc(1.5rem + env(safe-area-inset-bottom));
+}
+.acceso-volver {
+  position: absolute; left: .75rem; top: calc(.75rem + env(safe-area-inset-top)); display: grid; place-items: center;
+  width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--tinta); cursor: pointer;
+}
+.acceso-volver svg, .ver-clave svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.acceso-centro { width: 100%; max-width: 380px; margin: 0 auto; }
+.acceso-logo { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%; background: var(--accion); }
+.acceso-logo svg { width: 42px; overflow: visible; fill: none; stroke: #fff; stroke-width: 13; stroke-linecap: round; stroke-linejoin: round; }
+.acceso-logo .sonrisa { stroke: #cfc5fb; }
+.acceso h1 { margin: 1.25rem 0 1.75rem; font-size: 1.85rem; font-weight: 600; letter-spacing: -.04em; }
+.acceso form { display: grid; gap: 1rem; margin: 0; }
+.acceso label { display: grid; gap: .4rem; margin: 0; color: var(--gris); font-size: .88rem; font-weight: 500; }
+.acceso input { height: 54px; margin: 0; padding: 0 1rem; border: 1.5px solid transparent; border-radius: 16px; background: var(--piedra); font-size: 1.05rem; }
+.acceso input::placeholder { color: #8a8580; }
+.acceso input:focus-visible { border-color: var(--accion); background: #fff; box-shadow: none; }
+/* El navegador pinta de celeste lo que llena solo: se deja del color del campo. */
+.acceso input:-webkit-autofill { -webkit-text-fill-color: var(--tinta); box-shadow: inset 0 0 0 60px var(--piedra); }
+.campo-clave { position: relative; }
+.campo-clave input { padding-right: 3.5rem; }
+.ver-clave { position: absolute; right: .35rem; bottom: 5px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: none; color: var(--gris); cursor: pointer; }
+.ver-clave[aria-pressed="true"] { color: var(--accion-texto); }
+.ver-clave[aria-pressed="true"] .tacha { display: none; }
+.acceso .error-campo { margin: 0; }
+.acceso .error-campo:empty { display: none; }
+.acceso form .btn { width: 100%; min-height: 54px; margin-top: .5rem; border-radius: var(--redondo); font-size: 1.05rem; font-weight: 600; }
+.acceso-cambio { margin: 1.25rem 0 0; color: var(--gris); text-align: center; }
+.acceso-cambio button { min-height: 44px; padding: 0 .35rem; border: 0; background: none; color: var(--accion-texto); font: inherit; font-weight: 600; cursor: pointer; }
+@media (min-width: 641px) { .acceso-centro { margin: auto; } }
+@media (max-height: 600px) { .acceso { padding-top: calc(3.75rem + env(safe-area-inset-top)); } .acceso-logo { display: none; } .acceso h1 { margin: 0 0 1.25rem; } }
