@@ -2,6 +2,9 @@
   "name": "bisnea",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
-  "routes": [{ "pattern": "bisnea.loan", "custom_domain": true }],
-  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/t/*"] }
+  "routes": [
+    { "pattern": "bisnealo.com", "custom_domain": true },
+    { "pattern": "bisnea.loan", "custom_domain": true }
+  ],
+  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": true }
 }
